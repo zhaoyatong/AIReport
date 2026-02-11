@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIReport - 添加项目</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="assets/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="assets/css/bootstrap-icons.css">
+    <!-- Quill.js CSS -->
+    <link href="assets/css/quill.snow.css" rel="stylesheet">
+    <!-- Flatpickr CSS -->
+    <link rel="stylesheet" href="assets/css/flatpickr.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --primary-light: #edf2ff;
+            --secondary-color: #764ba2;
+            --accent-color: #4cc9f0;
+            --success-color: #4ade80;
+            --warning-color: #f59e0b;
+            --danger-color: #f44336;
+            --sidebar-bg: #2c3e50;
+            --sidebar-hover: #34495e;
+            --header-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --text-light: #f8f9fa;
+            --text-dark: #1e293b;
+            --gray-100: #f8f9fa;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --box-shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --sidebar-width: 210px;
+            --header-height: 60px;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background-color: #f1f5f9;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .content-wrapper {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--box-shadow-lg);
+            padding: 25px;
+            min-height: calc(100vh - 40px);
+        }
+
+        .form-label {
+            font-weight: 400;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+        }
+
+        .form-control::placeholder {
+            color: #adb5bd;
+        }
+
+        .form-select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+        }
+
+        .btn {
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-weight: 400;
+            transition: var(--transition);
+            font-size: 0.85rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            padding: 6px 12px;
+        }
+
+        .btn-primary:hover {
+            background-color: #3654d3;
+            border-color: #3654d3;
+        }
+
+        .btn-secondary {
+            background-color: #e9ecef;
+            border: 1px solid #ced4da;
+            color: #495057;
+            padding: 8px 12px;
+        }
+
+        .btn-secondary:hover {
+            background-color: #dee2e6;
+            border-color: #adb5bd;
+        }
+
+        .btn-outline-primary {
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+            padding: 6px 12px;
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .required::after {
+            content: " *";
+            color: red;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--text-dark);
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* Toast styles */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1051;
+        }
+
+        .toast {
+            border-radius: 10px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+            
+            .content-wrapper {
+                padding: 15px;
+            }
+        }
+        
+        /* Quill editor custom styles */
+        .editor-container {
+            margin-bottom: 1rem;
+        }
+        
+        .ql-toolbar {
+            border: 1px solid var(--border-color);
+            border-radius: 6px 6px 0 0;
+            border-bottom: none;
+        }
+        
+        .ql-container {
+            border: 1px solid var(--border-color);
+            border-radius: 0 0 6px 6px;
+            min-height: 150px;
+            font-family: inherit;
+        }
+        
+        .ql-editor {
+            padding: 12px;
+            min-height: 150px;
+        }
+        
+        /* Date range picker styles */
+        .date-range-container {
+            display: flex;
+            align-items: center;
+        }
+        
+        .date-input-wrapper {
+            position: relative;
+            flex: 1;
+        }
+        
+        .date-input-wrapper .form-control {
+            cursor: pointer;
+        }
+        
+        .date-separator {
+            padding: 0 10px;
+            display: flex;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="content-wrapper">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="mb-0">添加项目</h4>
+            <button class="btn btn-secondary" onclick="window.history.back()">
+                <i class="bi bi-arrow-left"></i> 返回
+            </button>
+        </div>
+
+        <form id="projectForm">
+            <div class="form-section">
+                <h5 class="section-title">基本信息</h5>
+                
+                <div class="mb-3">
+                    <label for="projectName" class="form-label required">项目名称</label>
+                    <input type="text" class="form-control" id="projectName" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="projectStatus" class="form-label required">项目状态</label>
+                    <select class="form-select" id="projectStatus" required>
+                        <option value="未开始" selected>未开始</option>
+                        <option value="进行中">进行中</option>
+                        <option value="已完成">已完成</option>
+                        <option value="已搁置">已搁置</option>
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">项目周期</label>
+                    <div class="date-range-container">
+                        <div class="date-input-wrapper">
+                            <input type="text" class="form-control" id="startDate" placeholder="开始日期">
+                        </div>
+                        <div class="date-separator">
+                            <span>-</span>
+                        </div>
+                        <div class="date-input-wrapper">
+                            <input type="text" class="form-control" id="endDate" placeholder="结束日期">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="myRole" class="form-label">我的角色</label>
+                    <input type="text" class="form-control" id="myRole" placeholder="例如：项目负责人、核心开发等">
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h5 class="section-title">项目详情</h5>
+                
+                <div class="mb-3">
+                    <label for="projectBackground" class="form-label required">项目背景/需求</label>
+                    <div class="editor-container">
+                        <div id="projectBackground"></div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="quantitativeResults" class="form-label">量化成果/产出</label>
+                    <div class="editor-container">
+                        <div id="quantitativeResults"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h5 class="section-title">复盘与规划</h5>
+                
+                <div class="mb-3">
+                    <label for="retrospect" class="form-label">复盘与思考</label>
+                    <div class="editor-container">
+                        <div id="retrospect"></div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="futurePlan" class="form-label">未来规划</label>
+                    <div class="editor-container">
+                        <div id="futurePlan"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-end">
+                <button type="button" class="btn btn-secondary me-2" onclick="window.history.back()">取消</button>
+                <button type="submit" class="btn btn-primary">保存项目</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Toast容器 -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- 先引入配置 -->
+    <script src="assets/js/config.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="assets/js/bootstrap.bundle.min.js"></script>
+    <!-- Quill.js JS -->
+    <script src="assets/js/quill.min.js"></script>
+    <!-- Flatpickr JS -->
+    <script src="assets/js/flatpickr.js"></script>
+    <script src="assets/js/zh.js"></script>
+    <script>
+        // 初始化Quill编辑器
+        const editors = {};
+        
+        function initializeEditor(elementId, placeholder) {
+            editors[elementId] = new Quill(`#${elementId}`, {
+                theme: 'snow',
+                modules: {
+                    toolbar: [
+                        [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+                        ['bold', 'italic', 'underline', 'strike'],
+                        [{ 'color': [] }, { 'background': [] }], // 添加文字颜色和背景色功能
+                        [{ 'script': 'sub'}, { 'script': 'super' }], // 添加上标和下标功能
+                        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                        [{ 'indent': '-1'}, { 'indent': '+1' }],
+                        [{ 'align': [] }],
+                        ['blockquote', 'code-block'], // 添加引用和代码块功能
+                        // ['link', 'image', 'video'], // 添加视频功能
+                        ['link'],
+                        ['clean']
+                    ]
+                },
+                placeholder: placeholder
+            });
+        }
+        
+        // 初始化所有编辑器
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeEditor('projectBackground', '描述项目要解决的问题或需求');
+            initializeEditor('quantitativeResults', '项目带来的可量化结果。例如："用户留存率提升15%"、"开发成本降低20%"');
+            initializeEditor('retrospect', '项目中的经验教训、可改进之处');
+            initializeEditor('futurePlan', '基于此项目的下一步计划');
+            
+            // 初始化日期选择器
+            initializeDatePickers();
+        });
+        
+        // 初始化日期选择器
+        function initializeDatePickers() {
+            // 开始日期选择器
+            const startDatePicker = flatpickr("#startDate", {
+                dateFormat: "Y-m-d",
+                locale: "zh",
+                allowInput: false,
+                clickOpens: true,
+                onClose: function(selectedDates, dateStr, instance) {
+                    // 设置结束日期的最小值为开始日期
+                    if (selectedDates.length > 0) {
+                        endDatePicker.set("minDate", selectedDates[0]);
+                    }
+                }
+            });
+            
+            // 结束日期选择器
+            const endDatePicker = flatpickr("#endDate", {
+                dateFormat: "Y-m-d",
+                locale: "zh",
+                allowInput: false,
+                clickOpens: true
+            });
+            
+            // 保存对日期选择器的引用，以便在其他地方使用
+            window.datePickers = {
+                start: startDatePicker,
+                end: endDatePicker
+            };
+        }
+        
+        // 表单提交处理
+        document.getElementById('projectForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // 获取表单数据
+            const formData = {
+                projectName: document.getElementById('projectName').value.trim(),
+                projectStatus: document.getElementById('projectStatus').value,
+                startDate: document.getElementById('startDate').value,
+                endDate: document.getElementById('endDate').value,
+                myRole: document.getElementById('myRole').value.trim(),
+                projectBackground: editors.projectBackground.root.innerHTML,
+                quantitativeResults: editors.quantitativeResults.root.innerHTML,
+                retrospect: editors.retrospect.root.innerHTML,
+                futurePlan: editors.futurePlan.root.innerHTML
+            };
+            
+            // 验证日期逻辑
+            if (formData.startDate && formData.endDate) {
+                const startDate = new Date(formData.startDate);
+                const endDate = new Date(formData.endDate);
+                if (endDate < startDate) {
+                    showToast('结束日期不能早于开始日期', 'error');
+                    return;
+                }
+            }
+            
+            // 组合项目周期
+            let projectPeriod = '';
+            if (formData.startDate && formData.endDate) {
+                projectPeriod = `${formData.startDate} - ${formData.endDate}`;
+            } else if (formData.startDate) {
+                projectPeriod = `${formData.startDate} - `;
+            } else if (formData.endDate) {
+                projectPeriod = ` - ${formData.endDate}`;
+            }
+            formData.projectPeriod = projectPeriod;
+            
+            // 验证必填字段
+            if (!formData.projectName) {
+                showToast('请输入项目名称', 'error');
+                return;
+            }
+            
+            if (!formData.projectStatus) {
+                showToast('请选择项目状态', 'error');
+                return;
+            }
+            
+            if (!formData.projectBackground || formData.projectBackground === '<p><br></p>') {
+                showToast('请输入项目背景/需求', 'error');
+                return;
+            }
+            
+            // 提交到后端
+            saveProject(formData);
+        });
+
+        // 保存项目到后端
+        function saveProject(projectData) {
+            // 根据后端要求映射字段
+            const backendData = {
+                name: projectData.projectName,
+                status: getStatusValue(projectData.projectStatus),
+                start_date: projectData.startDate,
+                end_date: projectData.endDate,
+                role: projectData.myRole,
+                bg_req: projectData.projectBackground,
+                outcome: projectData.quantitativeResults,
+                review: projectData.retrospect,
+                plan: projectData.futurePlan
+            };
+
+            // 禁用提交按钮，防止重复提交
+            const submitBtn = document.querySelector('#projectForm button[type="submit"]');
+            const originalBtnText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> 保存中...';
+
+            const token = localStorage.getItem('token');
+            fetch(window.AppConfig.baseURL + '/project', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(backendData)
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 401) {
+                    showToast('登录已过期，请重新登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                    throw new Error('Unauthorized');
+                } else {
+                    showToast('保存项目失败，HTTP状态码: ' + response.status, 'error');
+                    throw new Error('Network response was not ok.');
+                }
+            })
+            .then(result => {
+                if (result.success) {
+                    showToast('项目保存成功！', 'success');
+                    // 启用提交按钮
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnText;
+                    // 立即返回上一页
+                    window.history.back();
+                } else {
+                    showToast('保存项目失败: ' + (result.message || '未知错误'), 'error');
+                    // 启用提交按钮
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnText;
+                }
+            })
+            .catch(error => {
+                if (error.message !== 'Unauthorized') {
+                    console.error('保存项目异常:', error);
+                    showToast('网络错误，请检查网络连接', 'error');
+                    // 启用提交按钮
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnText;
+                }
+            });
+        }
+
+        // 将项目状态文本转换为对应的数值
+        function getStatusValue(statusText) {
+            switch (statusText) {
+                case '未开始':
+                    return 0;
+                case '进行中':
+                    return 1;
+                case '已完成':
+                    return 2;
+                case '已搁置':
+                    return 3;
+                default:
+                    return 0;
+            }
+        }
+
+        // 显示提示消息
+        function showToast(message, type) {
+            // 创建提示消息元素
+            const toastHTML = `
+                <div class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
+                    <div class="d-flex">
+                        <div class="toast-body ${type === 'success' ? 'bg-success' : 'bg-danger'} text-white" style="padding: 12px 20px; flex: 1;">
+                            ${message}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 获取或创建容器
+            let toastContainer = document.getElementById('toastContainer');
+            if (!toastContainer) {
+                toastContainer = document.createElement('div');
+                toastContainer.id = 'toastContainer';
+                toastContainer.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 1050;';
+                document.body.appendChild(toastContainer);
+            }
+            
+            // 添加消息到容器
+            const toastEl = document.createRange().createContextualFragment(toastHTML).firstElementChild;
+            toastContainer.appendChild(toastEl);
+            
+            // 显示消息
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+            
+            // 消息结束后移除元素
+            toastEl.addEventListener('hidden.bs.toast', function () {
+                toastEl.remove();
+            });
+        }
+    </script>
+</body>
+</html>

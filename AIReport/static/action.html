@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIReport - 行动管理</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="assets/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="assets/css/bootstrap-icons.css">
+    <!-- Quill.js CSS -->
+    <link href="assets/css/quill.snow.css" rel="stylesheet">
+    <!-- Flatpickr CSS -->
+    <link rel="stylesheet" href="assets/css/flatpickr.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --primary-light: #edf2ff;
+            --secondary-color: #764ba2;
+            --accent-color: #4cc9f0;
+            --success-color: #4ade80;
+            --warning-color: #f59e0b;
+            --danger-color: #f44336;
+            --sidebar-bg: #2c3e50;
+            --sidebar-hover: #34495e;
+            --header-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --text-light: #f8f9fa;
+            --text-dark: #1e293b;
+            --gray-100: #f8f9fa;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --box-shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --sidebar-width: 210px;
+            --header-height: 60px;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background-color: #f1f5f9;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .content-wrapper {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--box-shadow-lg);
+            padding: 25px;
+            min-height: calc(100vh - 40px);
+        }
+
+        .search-container {
+            background-color: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-label {
+            font-weight: 400;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
+
+        .required::after {
+            content: " *";
+            color: red;
+        }
+
+        .form-control {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+        }
+
+        .form-control::placeholder {
+            color: #adb5bd;
+        }
+
+        .form-select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+        }
+
+        .btn {
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-weight: 400;
+            transition: var(--transition);
+            font-size: 0.85rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            padding: 6px 12px;
+        }
+
+        .btn-primary:hover {
+            background-color: #3654d3;
+            border-color: #3654d3;
+        }
+
+        .btn-secondary {
+            background-color: #e9ecef;
+            border: 1px solid #ced4da;
+            color: #495057;
+            padding: 6px 12px;
+        }
+
+        .btn-secondary:hover {
+            background-color: #dee2e6;
+            border-color: #adb5bd;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            border: 1px solid #dc3545;
+            padding: 6px 12px;
+        }
+
+        .btn-danger:hover {
+            background-color: #bb2d3b;
+            border-color: #bb2d3b;
+        }
+
+        .btn-outline-primary {
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+            padding: 6px 12px;
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-outline-danger {
+            color: #dc3545;
+            border-color: #dc3545;
+            padding: 6px 12px;
+        }
+
+        .btn-outline-danger:hover {
+            background-color: #dc3545;
+            border-color: #dc3545;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 0.8rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+        }
+
+        .table {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .table thead th {
+            background-color: #f1f5f9;
+            font-weight: 600;
+            padding: 12px 15px;
+            border-bottom: 2px solid #e2e8f0;
+            color: #334155;
+            font-size: 0.875rem;
+        }
+
+        .table tbody td {
+            padding: 8px 15px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            font-size: 0.875rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 300px;
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .pagination {
+            margin-top: 25px;
+        }
+
+        .page-link {
+            padding: 8px 14px;
+            border-radius: 8px;
+            margin: 0 3px;
+            border: 1px solid #e2e8f0;
+            color: #64748b;
+        }
+
+        .page-link:hover {
+            background-color: #f1f5f9;
+            color: var(--primary-color);
+        }
+
+        .page-item.active .page-link {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Modal styles */
+        .modal-content {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .modal-header {
+            background-color: #f8f9fa;
+            color: var(--text-dark);
+            border: none;
+            padding: 6px 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-weight: 400;
+            font-size: 0.95rem;
+            color: #6c757d;
+        }
+
+        .modal-body {
+            padding: 12px;
+        }
+
+        .modal-footer {
+            padding: 6px 12px;
+            border: none;
+            background-color: #f8f9fa;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Toast styles */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1060; /* 高于Bootstrap modal的z-index (1050) */
+        }
+
+        .toast {
+            border-radius: 10px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Quill editor custom styles */
+        .editor-container {
+            margin-bottom: 1rem;
+        }
+        
+        .ql-toolbar {
+            border: 1px solid var(--border-color);
+            border-radius: 6px 6px 0 0;
+            border-bottom: none;
+        }
+        
+        .ql-container {
+            border: 1px solid var(--border-color);
+            border-radius: 0 0 6px 6px;
+            min-height: 150px;
+            font-family: inherit;
+        }
+        
+        .ql-editor {
+            min-height: 150px;
+            font-size: 0.9rem;
+        }
+        
+        .ql-editor h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0.5rem 0;
+        }
+        
+        .ql-editor h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 0.5rem 0;
+        }
+        
+        .ql-editor h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0.5rem 0;
+        }
+        
+        .ql-editor h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0.5rem 0;
+        }
+        
+        .ql-editor h5 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin: 0.5rem 0;
+        }
+        
+        .ql-editor h6 {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin: 0.5rem 0;
+        }
+        
+        .ql-editor p {
+            margin: 0.5rem 0;
+        }
+        
+        .ql-editor ul, .ql-editor ol {
+            padding-left: 1.5rem;
+            margin: 0.5rem 0;
+        }
+        
+        .ql-editor li {
+            margin-bottom: 0.25rem;
+        }
+        
+        .ql-editor strong {
+            font-weight: 600;
+        }
+        
+        .ql-editor em {
+            font-style: italic;
+        }
+        
+        .ql-editor a {
+            color: #3498db;
+            text-decoration: underline;
+        }
+        
+        .ql-editor blockquote {
+            border-left: 4px solid #e9ecef;
+            padding-left: 1rem;
+            margin: 1rem 0;
+            color: #6c757d;
+        }
+        
+        .ql-editor code {
+            background-color: #f8f9fa;
+            padding: 0.2rem 0.4rem;
+            border-radius: 0.25rem;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.875em;
+        }
+        
+        .ql-editor pre {
+            background-color: #f8f9fa;
+            padding: 1rem;
+            border-radius: 0.25rem;
+            overflow-x: auto;
+        }
+        
+        .ql-editor pre code {
+            background-color: transparent;
+            padding: 0;
+        }
+
+        /* Date input styles */
+        .date-input-wrapper {
+            position: relative;
+        }
+        
+        .date-input-wrapper .form-control {
+            cursor: pointer;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+            
+            .content-wrapper {
+                padding: 15px;
+            }
+            
+            .search-container {
+                padding: 15px;
+            }
+            
+            .table thead th {
+                padding: 10px 12px;
+            }
+            
+            .table tbody td {
+                padding: 8px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="content-wrapper">
+        <!-- 搜索区域 -->
+        <div class="search-container">
+            <div class="row">
+                <div class="col-md-6 col-lg-4">
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="searchInput" placeholder="输入行动名称或内容">
+                        <button class="btn btn-primary" type="button" id="searchBtn">
+                            <i class="bi bi-search"></i> 搜索
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-8 d-flex align-items-end">
+                    <div class="ms-auto">
+                        <button class="btn btn-success" id="addActionBtn">
+                            <i class="bi bi-plus-circle"></i> 添加行动
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 数据表格 -->
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">序号</th>
+                        <th>名称</th>
+                        <th>行动内容</th>
+                        <th style="width: 180px;">行动时间</th>
+                        <th style="width: 120px;">操作</th>
+                    </tr>
+                </thead>
+                <tbody id="actionTableBody">
+                    <!-- 数据将通过JavaScript动态填充 -->
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">加载中...</span>
+                            </div>
+                            <div class="mt-2">数据加载中...</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 分页 -->
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center" id="pagination">
+                <!-- 分页将通过JavaScript动态填充 -->
+            </ul>
+        </nav>
+    </div>
+
+    <!-- 添加/编辑行动模态框 -->
+    <div class="modal fade" id="actionModal" tabindex="-1" aria-labelledby="actionModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="actionModalLabel">添加行动</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="actionForm">
+                        <input type="hidden" id="actionId">
+                        <div class="mb-3">
+                            <label for="actionName" class="form-label required">行动名称</label>
+                            <input type="text" class="form-control" id="actionName" placeholder="请输入行动名称" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="actionTime" class="form-label">行动时间（默认当前时间）</label>
+                            <div class="date-input-wrapper">
+                                <input type="text" class="form-control" id="actionTime" placeholder="请选择行动时间">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="actionContent" class="form-label required">行动内容</label>
+                            <div id="actionContent" class="editor-container"></div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="saveActionBtn">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 删除确认模态框 -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteModalLabel">确认删除</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>确定要删除这条行动记录吗？</p>
+                    <input type="hidden" id="deleteActionId">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">删除</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast容器 -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- 先引入配置 -->
+    <script src="assets/js/config.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="assets/js/bootstrap.bundle.min.js"></script>
+    <!-- Quill.js -->
+    <script src="assets/js/quill.min.js"></script>
+    <!-- Flatpickr JS -->
+    <script src="assets/js/flatpickr.js"></script>
+    <script src="assets/js/zh.js"></script>
+    <script>
+        // 行动数据
+        let actions = [];
+        let filteredActions = [];
+        let projects = [];
+
+        // 分页相关变量
+        let currentPage = 1;
+        const itemsPerPage = 5;
+        
+        // Quill编辑器实例
+        let quill;
+
+        // DOM元素
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const addActionBtn = document.getElementById('addActionBtn');
+        const actionTableBody = document.getElementById('actionTableBody');
+        const pagination = document.getElementById('pagination');
+        
+        // 初始化模态框
+        let actionModal, deleteModal;
+        
+        // 确保在DOM加载完成后初始化模态框
+        function initializeModals() {
+            if (!actionModal) {
+                actionModal = new bootstrap.Modal(document.getElementById('actionModal'));
+            }
+            if (!deleteModal) {
+                deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            }
+        }
+        
+        // 初始化Quill编辑器
+        function initializeEditor() {
+            if (document.getElementById('actionContent')) {
+                quill = new Quill('#actionContent', {
+                    theme: 'snow',
+                    modules: {
+                        toolbar: [
+                            [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+                            ['bold', 'italic', 'underline', 'strike'],
+                            [{ 'color': [] }, { 'background': [] }],
+                            [{ 'script': 'sub'}, { 'script': 'super' }],
+                            [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                            [{ 'indent': '-1'}, { 'indent': '+1' }],
+                            [{ 'align': [] }],
+                            ['blockquote', 'code-block'],
+                            ['clean']
+                        ]
+                    },
+                    placeholder: '请输入行动内容...'
+                });
+            }
+        }
+        
+        // 初始化日期选择器
+        function initializeDatePicker() {
+            flatpickr("#actionTime", {
+                enableTime: true,
+                dateFormat: "Y-m-d H:i:S",
+                time_24hr: true,
+                locale: "zh",
+                allowInput: true,
+                clickOpens: true,
+                minuteIncrement: 1,
+                hourIncrement: 1,
+                enableSeconds: true,
+                shorthandCurrentMonth: true
+            });
+        }
+        
+        // 在DOM加载完成后初始化模态框和编辑器
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeModals();
+            initializeDatePicker();
+            loadActions();
+        });
+
+        // 搜索功能
+        searchBtn.addEventListener('click', function() {
+            performSearch();
+        });
+
+        searchInput.addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+
+        // 添加行动按钮
+        addActionBtn.addEventListener('click', function() {
+            // 重置表单
+            document.getElementById('actionForm').reset();
+            document.getElementById('actionId').value = '';
+            document.getElementById('actionName').value = '';
+            document.getElementById('actionTime').value = '';
+            
+            // 初始化编辑器（如果尚未初始化）
+            if (!quill) {
+                initializeEditor();
+            } else {
+                quill.root.innerHTML = '';
+            }
+            
+            document.getElementById('actionModalLabel').textContent = '添加行动';
+            actionModal.show();
+        });
+
+        // 保存行动按钮
+        document.getElementById('saveActionBtn').addEventListener('click', function() {
+            saveAction();
+        });
+
+        // 确认删除按钮
+        document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+            deleteAction();
+        });
+
+        // 从后端加载行动数据
+        function loadActions() {
+            const token = localStorage.getItem('token');
+            // 从URL中获取id参数作为projectId
+            const urlParams = new URLSearchParams(window.location.search);
+            const projectId = urlParams.get('id');
+            
+            // 将projectId作为查询参数传递给后端
+            const apiUrl = projectId 
+                ? window.AppConfig.baseURL + `/action?projectId=${projectId}`
+                : window.AppConfig.baseURL + '/action';
+                
+            fetch(apiUrl, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 401) {
+                    showToast('登录已过期，请重新登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                    throw new Error('Unauthorized');
+                } else {
+                    showToast('获取行动数据失败，HTTP状态码: ' + response.status, 'error');
+                    renderActionTable(); // 显示错误状态
+                    throw new Error('Network response was not ok.');
+                }
+            })
+            .then(result => {
+                if (result.success) {
+                    actions = result.data.actions || result.data;
+                    filteredActions = [...actions];
+                    renderActionTable();
+                    renderPagination();
+                } else {
+                    showToast('获取行动数据失败: ' + (result.message || '未知错误'), 'error');
+                    renderActionTable(); // 显示错误状态
+                }
+            })
+            .catch(error => {
+                if (error.message !== 'Unauthorized') {
+                    console.error('获取行动数据异常:', error);
+                    showToast('网络错误，请检查网络连接', 'error');
+                    renderActionTable(); // 显示错误状态
+                }
+            });
+        }
+
+        // 执行搜索
+        function performSearch() {
+            const keyword = searchInput.value.trim().toLowerCase();
+            if (keyword) {
+                filteredActions = actions.filter(action => 
+                    (action.name && action.name.toLowerCase().includes(keyword)) || 
+                    (action.content && action.content.toLowerCase().includes(keyword))
+                );
+            } else {
+                filteredActions = [...actions];
+            }
+            currentPage = 1;
+            renderActionTable();
+            renderPagination();
+        }
+
+        // 渲染行动表格
+        function renderActionTable() {
+            // 计算当前页的行动数据
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const pageActions = filteredActions.slice(startIndex, endIndex);
+
+            // 清空表格
+            actionTableBody.innerHTML = '';
+
+            // 填充表格数据
+            if (pageActions.length > 0) {
+                pageActions.forEach((action, index) => {
+                    // 计算序号：当前页码减1乘以每页数量再加上当前项索引加1
+                    const serialNumber = startIndex + index + 1;
+                    const row = document.createElement('tr');
+                    
+                    // 查找关联的项目名称
+                    // const project = projects.find(p => p.id === action.project_id);
+                    // const projectName = project ? project.name : '未知项目';
+                    
+                    row.innerHTML = `
+                        <td>${serialNumber}</td>
+                        <td style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(action.name || '未命名')}">${action.name || '未命名'}</td>
+                        <td style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(action.content)}">
+                            ${action.content}
+                        </td>
+                        <td style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${action.datetime || action.action_time || '-'}</td>
+                        <td style="white-space: nowrap;">
+                            <button class="btn btn-sm btn-outline-primary edit-btn me-1" 
+                                    data-id="${action.id}" data-name="${escapeHtml(action.name || '')}" data-action-time="${action.datetime || action.action_time || ''}" data-content="${escapeHtml(action.content)}">
+                                <i class="bi bi-pencil"></i> 编辑
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger delete-btn" 
+                                    data-id="${action.id}">
+                                <i class="bi bi-trash"></i> 删除
+                            </button>
+                        </td>
+                    `;
+                    actionTableBody.appendChild(row);
+                });
+
+                // 绑定编辑按钮事件
+                document.querySelectorAll('.edit-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const actionId = parseInt(this.dataset.id);
+                        const name = this.dataset.name;
+                        const actionTime = this.dataset.actionTime;
+                        const content = this.dataset.content;
+                        
+                        editAction(actionId, null, name, actionTime, content);
+                    });
+                });
+                
+                // 绑定删除按钮事件
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const actionId = parseInt(this.dataset.id);
+                        showDeleteModal(actionId);
+                    });
+                });
+            } else {
+                // 如果没有数据，显示提示信息
+                const row = document.createElement('tr');
+                const isEmptySearch = searchInput.value.trim() !== '';
+                row.innerHTML = `<td colspan="5" class="text-center py-5 text-muted">${isEmptySearch ? '未找到匹配的行动' : '暂无行动数据'}</td>`;
+                actionTableBody.appendChild(row);
+            }
+        }
+
+        // 渲染分页
+        function renderPagination() {
+            const totalPages = Math.ceil(filteredActions.length / itemsPerPage);
+            
+            // 清空分页
+            pagination.innerHTML = '';
+            
+            // 如果只有一页，不显示分页
+            if (totalPages <= 1) {
+                return;
+            }
+            
+            // 上一页按钮
+            const prevLi = document.createElement('li');
+            prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+            prevLi.innerHTML = `<a class="page-link" href="#" ${currentPage === 1 ? 'tabindex="-1" aria-disabled="true"' : ''}>上一页</a>`;
+            if (currentPage > 1) {
+                prevLi.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    currentPage--;
+                    renderActionTable();
+                    renderPagination();
+                });
+            }
+            pagination.appendChild(prevLi);
+            
+            // 页码按钮
+            for (let i = 1; i <= totalPages; i++) {
+                const li = document.createElement('li');
+                li.className = `page-item ${i === currentPage ? 'active' : ''}`;
+                li.innerHTML = `<a class="page-link" href="#">${i}</a>`;
+                if (i !== currentPage) {
+                    li.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        currentPage = i;
+                        renderActionTable();
+                        renderPagination();
+                    });
+                }
+                pagination.appendChild(li);
+            }
+            
+            // 下一页按钮
+            const nextLi = document.createElement('li');
+            nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
+            nextLi.innerHTML = `<a class="page-link" href="#">下一页</a>`;
+            if (currentPage < totalPages) {
+                nextLi.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    currentPage++;
+                    renderActionTable();
+                    renderPagination();
+                });
+            }
+            pagination.appendChild(nextLi);
+        }
+
+        // 编辑行动
+        function editAction(actionId, projectId, name, actionTime, content) {
+            document.getElementById('actionId').value = actionId;
+            document.getElementById('actionName').value = unescapeHtml(name);
+            document.getElementById('actionTime').value = actionTime || '';
+            
+            // 初始化编辑器（如果尚未初始化）
+            if (!quill) {
+                initializeEditor();
+            }
+            
+            // 设置编辑器内容
+            quill.root.innerHTML = unescapeHtml(content);
+            
+            document.getElementById('actionModalLabel').textContent = '编辑行动';
+            actionModal.show();
+        }
+
+        function formatLocalDate(date = new Date()) {
+          const year = date.getFullYear();
+          const month = String(date.getMonth() + 1).padStart(2, '0');
+          const day = String(date.getDate()).padStart(2, '0');
+          const hours = String(date.getHours()).padStart(2, '0');
+          const minutes = String(date.getMinutes()).padStart(2, '0');
+          const seconds = String(date.getSeconds()).padStart(2, '0');
+
+          return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+
+        // 保存行动
+        function saveAction() {
+            // 获取表单数据
+            const actionId = document.getElementById('actionId').value;
+            const name = document.getElementById('actionName').value;
+            const actionTime = document.getElementById('actionTime').value;
+            const content = quill.root.innerHTML;
+            
+            // 从URL中获取项目ID
+            const urlParams = new URLSearchParams(window.location.search);
+            const projectId = urlParams.get('id');
+            
+            // 验证
+            if (!projectId) {
+                showToast('项目ID无效，请从项目页面进入此页面', 'error');
+                return;
+            }
+            
+            if (!name.trim()) {
+                showToast('请输入行动名称', 'error');
+                return;
+            }
+            
+            if (!content.trim() || content === '<p><br></p>') {
+                showToast('请输入行动内容', 'error');
+                return;
+            }
+            
+            const actionData = {
+                projectId: parseInt(projectId),
+                name: name,
+                content: content
+            };
+
+            if (actionTime) {
+                actionData.datetime = actionTime;
+            }
+
+            const token = localStorage.getItem('token');
+            // 使用PUT请求进行编辑，POST请求进行新增
+            const method = actionId ? 'PUT' : 'POST';
+            // 编辑和新增都使用相同的URL，通过HTTP方法区分
+            const url = window.AppConfig.baseURL + '/action';
+            
+            // 准备请求数据
+            let requestData;
+            if (actionId) {
+                // 编辑时使用ActionUpdate模型要求的参数格式
+                requestData = {
+                    actionId: parseInt(actionId),
+                    name: name,
+                    content: content
+                };
+                
+                // 只有当提供了行动时间时才添加该字段
+                if (actionTime) {
+                    requestData.datetime = actionTime;
+                }
+            } else {
+                // 新增时使用原有格式
+                requestData = {
+                    projectId: parseInt(projectId),
+                    name: name,
+                    content: content
+                };
+                
+                if (actionTime) {
+                    requestData.datetime = actionTime;
+                }
+            }
+            
+            fetch(url, {
+                method: method,
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(requestData)
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 401) {
+                    showToast('登录已过期，请重新登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                    throw new Error('Unauthorized');
+                } else {
+                    showToast('保存行动失败，HTTP状态码: ' + response.status, 'error');
+                    throw new Error('Network response was not ok.');
+                }
+            })
+            .then(result => {
+                if (result.success) {
+                    showToast('行动保存成功', 'success');
+                    actionModal.hide();
+                    loadActions(); // 重新加载行动列表
+                } else {
+                    showToast('保存行动失败: ' + (result.message || '未知错误'), 'error');
+                }
+            })
+            .catch(error => {
+                if (error.message !== 'Unauthorized') {
+                    console.error('保存行动异常:', error);
+                    showToast('网络错误，请检查网络连接', 'error');
+                }
+            });
+        }
+
+        // 显示删除确认模态框
+        function showDeleteModal(actionId) {
+            document.getElementById('deleteActionId').value = actionId;
+            deleteModal.show();
+        }
+
+        // 删除行动
+        function deleteAction() {
+            const actionId = parseInt(document.getElementById('deleteActionId').value);
+            
+            const token = localStorage.getItem('token');
+            // 将URL参数名从id改为projectId
+            fetch(window.AppConfig.baseURL + `/action/${actionId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 401) {
+                    showToast('登录已过期，请重新登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                    throw new Error('Unauthorized');
+                } else {
+                    showToast('删除行动失败，HTTP状态码: ' + response.status, 'error');
+                    throw new Error('Network response was not ok.');
+                }
+            })
+            .then(result => {
+                if (result.success) {
+                    showToast('行动删除成功', 'success');
+                    deleteModal.hide();
+                    loadActions(); // 重新加载行动列表
+                } else {
+                    showToast('删除行动失败: ' + (result.message || '未知错误'), 'error');
+                }
+            })
+            .catch(error => {
+                if (error.message !== 'Unauthorized') {
+                    console.error('删除行动异常:', error);
+                    showToast('网络错误，请检查网络连接', 'error');
+                }
+            });
+        }
+
+        // 转义HTML特殊字符
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            
+            return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+        
+        // 解码HTML特殊字符
+        function unescapeHtml(text) {
+            const map = {
+                '&amp;': '&',
+                '&lt;': '<',
+                '&gt;': '>',
+                '&quot;': '"',
+                '&#039;': "'"
+            };
+            
+            for (let key in map) {
+                text = text.replace(new RegExp(key, 'g'), map[key]);
+            }
+            
+            return text;
+        }
+        
+        // 显示提示消息
+        function showToast(message, type) {
+            // 创建提示消息元素
+            const toastHTML = `
+                <div class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
+                    <div class="d-flex">
+                        <div class="toast-body ${type === 'success' ? 'bg-success' : 'bg-danger'} text-white" style="padding: 12px 20px; flex: 1;">
+                            ${message}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 获取或创建容器
+            let toastContainer = document.getElementById('toastContainer');
+            if (!toastContainer) {
+                toastContainer = document.createElement('div');
+                toastContainer.id = 'toastContainer';
+                toastContainer.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 1050;';
+                document.body.appendChild(toastContainer);
+            }
+            
+            // 添加消息到容器
+            const toastEl = document.createRange().createContextualFragment(toastHTML).firstElementChild;
+            toastContainer.appendChild(toastEl);
+            
+            // 显示消息
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+            
+            // 消息结束后移除元素
+            toastEl.addEventListener('hidden.bs.toast', function () {
+                toastEl.remove();
+            });
+        }
+    </script>
+</body>
+</html>

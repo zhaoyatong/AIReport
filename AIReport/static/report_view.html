@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIReport - 查看报告</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="assets/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="assets/css/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --primary-light: #edf2ff;
+            --secondary-color: #764ba2;
+            --accent-color: #4cc9f0;
+            --success-color: #4ade80;
+            --warning-color: #f59e0b;
+            --danger-color: #f44336;
+            --sidebar-bg: #2c3e50;
+            --sidebar-hover: #34495e;
+            --header-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --text-light: #f8f9fa;
+            --text-dark: #1e293b;
+            --gray-100: #f8f9fa;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --box-shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --sidebar-width: 210px;
+            --header-height: 60px;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background-color: #f1f5f9;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .content-wrapper {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--box-shadow-lg);
+            padding: 25px;
+            min-height: calc(100vh - 40px);
+        }
+
+        .report-header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .report-content {
+            padding: 20px 0;
+            line-height: 1.6;
+        }
+
+        .btn {
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-weight: 400;
+            transition: var(--transition);
+            font-size: 0.85rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            padding: 6px 16px;
+        }
+
+        .btn-primary:hover {
+            background-color: #3654d3;
+            border-color: #3654d3;
+        }
+
+        .btn-secondary {
+            background-color: #e9ecef;
+            border: 1px solid #ced4da;
+            color: #495057;
+            padding: 6px 12px;
+        }
+
+        .btn-secondary:hover {
+            background-color: #dee2e6;
+            border-color: #adb5bd;
+        }
+
+        .btn-info {
+            background-color: #17a2b8;
+            border: 1px solid #17a2b8;
+            padding: 6px 16px;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background-color: #138496;
+            border-color: #117a8b;
+            color: white;
+        }
+
+        .btn-success {
+            background-color: #3bc56f;
+            border: 1px solid #3bc56f;
+            padding: 6px 16px;
+        }
+
+        .btn-success:hover {
+            background-color: #2b9754;
+            border-color: #2b9754;
+        }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+            border: 1px solid var(--warning-color);
+            padding: 6px 16px;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background-color: #d38904;
+            border-color: #d38904;
+            color: white;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        /* Toast styles */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1051;
+        }
+
+        .toast {
+            border-radius: 10px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+            
+            .content-wrapper {
+                padding: 15px;
+            }
+        }
+        
+        /* Print styles */
+        @media print {
+            body {
+                padding: 0;
+                background-color: white;
+            }
+            
+            .content-wrapper {
+                box-shadow: none;
+                padding: 0;
+            }
+            
+            .d-flex.justify-content-between.align-items-center.mb-4 {
+                display: none !important;
+            }
+            
+            .report-header {
+                border: none;
+                padding: 0;
+            }
+            
+            #toastContainer, #loadingOverlay {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="content-wrapper">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="mb-0">查看报告</h4>
+            <div>
+                <button class="btn btn-secondary me-2" id="backToList">
+                    <i class="bi bi-arrow-left-circle"></i> 返回报告列表
+                </button>
+                <button class="btn btn-primary me-2" id="editReport">
+                    <i class="bi bi-pencil-square"></i> 编辑报告
+                </button>
+                <button class="btn btn-info me-2" id="copyReport">
+                    <i class="bi bi-clipboard"></i> 复制内容
+                </button>
+                <button class="btn btn-success me-2" id="exportWord">
+                    <i class="bi bi-file-earmark-word"></i> 导出Word
+                </button>
+                <button class="btn btn-warning" id="printReport">
+                    <i class="bi bi-printer"></i> 打印报告
+                </button>
+            </div>
+        </div>
+        <div class="alert alert-warning alert-dismissible fade show small py-2 px-3 mb-3" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            <strong>提示：</strong><br>编辑报告会导致原有部分样式失效。<br>
+            导出word功能无法保证100%还原样式效果，推荐一键复制后手动粘贴。
+        </div>
+
+        <div class="report-container">
+            <div class="report-header">
+            </div>
+            
+            <div class="report-content" id="reportContent">
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">加载中...</span>
+                    </div>
+                    <div class="mt-2">报告加载中...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading 遮罩 -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-content">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">加载中...</span>
+            </div>
+            <div class="mt-2" id="loadingText">正在加载报告</div>
+        </div>
+    </div>
+
+    <!-- Toast容器 -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- 先引入配置 -->
+    <script src="assets/js/config.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="assets/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // DOM元素
+        const backToListBtn = document.getElementById('backToList');
+        const editReportBtn = document.getElementById('editReport');
+        const copyReportBtn = document.getElementById('copyReport');
+        const printReportBtn = document.getElementById('printReport');
+        const exportWordBtn = document.getElementById('exportWord');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const reportContent = document.getElementById('reportContent');
+
+        // 返回报告列表按钮
+        backToListBtn.addEventListener('click', function() {
+            window.location.href = 'report.html';
+        });
+
+        // 编辑报告按钮
+        editReportBtn.addEventListener('click', function() {
+            const reportId = getUrlParameter('id');
+            if (!reportId) {
+                showToast('缺少报告ID参数', 'error');
+                return;
+            }
+            window.location.href = 'report_edit.html?id=' + reportId;
+        });
+
+        // 复制报告内容按钮
+        copyReportBtn.addEventListener('click', function() {
+            const content = reportContent.innerHTML;
+            if (!content.trim()) {
+                showToast('没有可复制的内容', 'error');
+                return;
+            }
+            
+            copyFormattedContent(content)
+                .then(() => {
+                    showToast('内容已复制到剪贴板', 'success');
+                })
+                .catch(err => {
+                    showToast('复制失败: ' + err, 'error');
+                });
+        });
+
+        // 复制带格式的HTML内容
+        async function copyFormattedContent(htmlContent) {
+            try {
+                // 创建包含HTML和纯文本的ClipboardItem
+                const clipboardItems = [
+                    new ClipboardItem({
+                        'text/html': new Blob([htmlContent], { type: 'text/html' }),
+                        'text/plain': new Blob([reportContent.innerText || reportContent.textContent], { type: 'text/plain' })
+                    })
+                ];
+                
+                await navigator.clipboard.write(clipboardItems);
+            } catch (err) {
+                // 如果Clipboard API不可用或失败，使用备选方案
+                fallbackCopy(htmlContent);
+            }
+        }
+
+        // 备选复制方法
+        function fallbackCopy(htmlContent) {
+            // 创建一个临时的textarea元素来复制HTML内容
+            const textarea = document.createElement('textarea');
+            textarea.value = htmlContent;
+            
+            // 添加到DOM中但隐藏起来
+            document.body.appendChild(textarea);
+            textarea.select();
+            
+            try {
+                // 尝试复制内容
+                const successful = document.execCommand('copy');
+                document.body.removeChild(textarea);
+                
+                if (!successful) {
+                    throw new Error('复制命令失败');
+                }
+            } catch (err) {
+                document.body.removeChild(textarea);
+                throw err;
+            }
+        }
+
+        // 打印报告按钮
+        printReportBtn.addEventListener('click', function() {
+            window.print();
+        });
+
+        // 导出Word按钮
+        exportWordBtn.addEventListener('click', function() {
+            const reportId = getUrlParameter('id');
+            if (!reportId) {
+                showToast('缺少报告ID参数', 'error');
+                return;
+            }
+
+            const token = localStorage.getItem('token');
+            showLoading(true, '正在导出Word文档...');
+            
+            fetch(window.AppConfig.baseURL + '/report/export/' + reportId, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    const disposition = response.headers.get('Content-Disposition');
+                    let filename = 'report.docx';
+                    if (disposition && disposition.indexOf('attachment') !== -1) {
+                        const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+                        const matches = filenameRegex.exec(disposition);
+                        if (matches != null && matches[1]) { 
+                            filename = matches[1].replace(/['"]/g, '');
+                        }
+                    }
+                    
+                    return response.blob().then(blob => {
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = filename;
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        window.URL.revokeObjectURL(url);
+                        showLoading(false);
+                        showToast('导出成功', 'success');
+                    });
+                } else if (response.status === 401) {
+                    showLoading(false);
+                    showToast('登录已过期，请重新登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                } else if (response.status === 404) {
+                    showLoading(false);
+                    showToast('报告不存在', 'error');
+                } else {
+                    showLoading(false);
+                    showToast('导出失败，HTTP状态码: ' + response.status, 'error');
+                }
+            })
+            .catch(error => {
+                showLoading(false);
+                console.error('导出异常:', error);
+                showToast('网络错误，请检查网络连接', 'error');
+            });
+        });
+
+        // 显示/隐藏加载遮罩
+        function showLoading(show, text) {
+            if (show) {
+                loadingOverlay.style.display = 'flex';
+                if (text) {
+                    document.getElementById('loadingText').textContent = text;
+                }
+            } else {
+                loadingOverlay.style.display = 'none';
+            }
+        }
+
+        // 获取URL参数
+        function getUrlParameter(name) {
+            name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
+            var regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
+            var results = regex.exec(window.location.search);
+            return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
+        }
+
+        // 从后端加载报告数据
+        function loadReport() {
+            const reportId = getUrlParameter('id');
+            if (!reportId) {
+                showToast('缺少报告ID参数', 'error');
+                return;
+            }
+
+            const token = localStorage.getItem('token');
+            fetch(window.AppConfig.baseURL + '/report/' + reportId, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 401) {
+                    showToast('登录已过期，请重新登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                    throw new Error('Unauthorized');
+                } else if (response.status === 404) {
+                    showToast('报告不存在', 'error');
+                    throw new Error('Report not found');
+                } else {
+                    showToast('获取报告失败，HTTP状态码: ' + response.status, 'error');
+                    throw new Error('Network response was not ok.');
+                }
+            })
+            .then(result => {
+                if (result.success) {
+                    const report = result.data.report || result.data;
+                    renderReport(report);
+                } else {
+                    showToast('获取报告失败: ' + (result.message || '未知错误'), 'error');
+                }
+            })
+            .catch(error => {
+                if (error.message !== 'Unauthorized' && error.message !== 'Report not found') {
+                    console.error('获取报告异常:', error);
+                    showToast('网络错误，请检查网络连接', 'error');
+                }
+            });
+        }
+
+        // 渲染报告
+        function renderReport(report) {
+            // 设置报告内容
+            if (report.content) {
+                reportContent.innerHTML = report.content;
+            } else {
+                reportContent.innerHTML = '<div class="text-center text-muted py-5">暂无报告内容</div>';
+            }
+        }
+
+        // 显示提示消息
+        function showToast(message, type) {
+            // 创建提示消息元素
+            const toastHTML = `
+                <div class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
+                    <div class="d-flex">
+                        <div class="toast-body ${type === 'success' ? 'bg-success' : 'bg-danger'} text-white" style="padding: 12px 20px; flex: 1;">
+                            ${message}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 获取或创建容器
+            let toastContainer = document.getElementById('toastContainer');
+            if (!toastContainer) {
+                toastContainer = document.createElement('div');
+                toastContainer.id = 'toastContainer';
+                toastContainer.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 1050;';
+                document.body.appendChild(toastContainer);
+            }
+            
+            // 添加消息到容器
+            const toastEl = document.createRange().createContextualFragment(toastHTML).firstElementChild;
+            toastContainer.appendChild(toastEl);
+            
+            // 显示消息
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+            
+            // 消息结束后移除元素
+            toastEl.addEventListener('hidden.bs.toast', function () {
+                toastEl.remove();
+            });
+        }
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            loadReport();
+        });
+    </script>
+</body>
+</html>

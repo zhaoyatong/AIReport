@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIReport - 项目详情</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="assets/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="assets/css/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --primary-light: #edf2ff;
+            --secondary-color: #764ba2;
+            --accent-color: #4cc9f0;
+            --success-color: #4ade80;
+            --warning-color: #f59e0b;
+            --danger-color: #f44336;
+            --sidebar-bg: #2c3e50;
+            --sidebar-hover: #34495e;
+            --header-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --text-light: #f8f9fa;
+            --text-dark: #1e293b;
+            --gray-100: #f8f9fa;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --box-shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --sidebar-width: 210px;
+            --header-height: 60px;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background-color: #f1f5f9;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .content-wrapper {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--box-shadow-lg);
+            padding: 25px;
+            min-height: calc(100vh - 40px);
+        }
+
+        .form-label {
+            font-weight: 400;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+        }
+
+        .form-control::placeholder {
+            color: #adb5bd;
+        }
+
+        .form-select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+        }
+
+        .btn {
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-weight: 400;
+            transition: var(--transition);
+            font-size: 0.85rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            padding: 6px 12px;
+        }
+
+        .btn-primary:hover {
+            background-color: #3654d3;
+            border-color: #3654d3;
+        }
+
+        .btn-secondary {
+            background-color: #e9ecef;
+            border: 1px solid #ced4da;
+            color: #495057;
+            padding: 8px 12px;
+        }
+
+        .btn-secondary:hover {
+            background-color: #dee2e6;
+            border-color: #adb5bd;
+        }
+
+        .btn-outline-primary {
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+            padding: 6px 12px;
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .required::after {
+            content: " *";
+            color: red;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--text-dark);
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* Toast styles */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1051;
+        }
+
+        .toast {
+            border-radius: 10px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+
+            .content-wrapper {
+                padding: 15px;
+            }
+        }
+
+        /* 只读展示样式 */
+        .readonly-field {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 8px 12px;
+            min-height: 38px;
+        }
+
+        .readonly-content {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 12px;
+            min-height: 150px;
+            width: 100%;
+        }
+        
+        /* 富文本内容样式 */
+        .ql-editor {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        
+        .ql-editor h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0.5rem 0;
+        }
+
+        .ql-editor h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 0.5rem 0;
+        }
+
+        .ql-editor h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0.5rem 0;
+        }
+
+        .ql-editor h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0.5rem 0;
+        }
+
+        .ql-editor h5 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin: 0.5rem 0;
+        }
+
+        .ql-editor h6 {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin: 0.5rem 0;
+        }
+
+        .ql-editor p {
+            margin: 0.5rem 0;
+        }
+
+        .ql-editor ul, .ql-editor ol {
+            padding-left: 1.5rem;
+            margin: 0.5rem 0;
+        }
+
+        .ql-editor li {
+            margin-bottom: 0.25rem;
+        }
+
+        .ql-editor strong {
+            font-weight: 600;
+        }
+
+        .ql-editor em {
+            font-style: italic;
+        }
+        
+        .ql-editor a {
+            color: #3498db;
+            text-decoration: underline;
+        }
+        
+        .ql-editor blockquote {
+            border-left: 4px solid #e9ecef;
+            padding-left: 1rem;
+            margin: 1rem 0;
+            color: #6c757d;
+        }
+        
+        .ql-editor code {
+            background-color: #f8f9fa;
+            padding: 0.2rem 0.4rem;
+            border-radius: 0.25rem;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.875em;
+        }
+        
+        .ql-editor pre {
+            background-color: #f8f9fa;
+            padding: 1rem;
+            border-radius: 0.25rem;
+            overflow-x: auto;
+        }
+        
+        .ql-editor pre code {
+            background-color: transparent;
+            padding: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="content-wrapper">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="mb-0">项目详情</h4>
+            <button class="btn btn-secondary" onclick="window.history.back()">
+                <i class="bi bi-arrow-left"></i> 返回
+            </button>
+        </div>
+
+        <form id="projectForm">
+            <!-- 添加隐藏的ID字段 -->
+            <input type="hidden" id="projectId" value="">
+
+            <div class="form-section">
+                <h5 class="section-title">基本信息</h5>
+
+                <div class="mb-3">
+                    <label for="projectName" class="form-label required">项目名称</label>
+                    <div id="projectName" class="readonly-field"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="projectStatus" class="form-label required">项目状态</label>
+                    <div id="projectStatus" class="readonly-field"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">项目周期</label>
+                    <div class="row g-2">
+                        <div class="col-md-5">
+                            <div id="startDate" class="readonly-field"></div>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-center justify-content-center">
+                            <span>-</span>
+                        </div>
+                        <div class="col-md-5">
+                            <div id="endDate" class="readonly-field"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="myRole" class="form-label">我的角色</label>
+                    <div id="myRole" class="readonly-field"></div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h5 class="section-title">项目详情</h5>
+
+                <div class="mb-3">
+                    <label for="projectBackground" class="form-label required">项目背景/需求</label>
+                    <div id="projectBackground" class="readonly-content ql-editor"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="quantitativeResults" class="form-label">量化成果/产出</label>
+                    <div id="quantitativeResults" class="readonly-content ql-editor"></div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h5 class="section-title">复盘与规划</h5>
+
+                <div class="mb-3">
+                    <label for="retrospect" class="form-label">复盘与思考</label>
+                    <div id="retrospect" class="readonly-content ql-editor"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="futurePlan" class="form-label">未来规划</label>
+                    <div id="futurePlan" class="readonly-content ql-editor"></div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end">
+                <button type="button" class="btn btn-secondary me-2" onclick="window.history.back()">返回</button>
+                <button type="button" class="btn btn-primary" onclick="editProject()">编辑项目</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Toast容器 -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- 先引入配置 -->
+    <script src="assets/js/config.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="assets/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 页面加载时获取项目数据
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const projectId = urlParams.get('id');
+
+            if (projectId) {
+                loadProjectData(projectId);
+            } else {
+                console.log('未找到项目ID');
+            }
+        });
+
+        // 加载项目数据
+        function loadProjectData(projectId) {
+            const token = localStorage.getItem('token');
+            fetch(window.AppConfig.baseURL + `/project/${projectId}`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 401) {
+                    showToast('登录已过期，请重新登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                    throw new Error('Unauthorized');
+                } else {
+                    showToast('获取项目数据失败，HTTP状态码: ' + response.status, 'error');
+                    throw new Error('Network response was not ok.');
+                }
+            })
+            .then(data => {
+                let project = data.data;
+
+                // 填充表单数据，包括项目ID
+                document.getElementById('projectId').value = projectId;
+                document.getElementById('projectName').textContent = project.name || '';
+                document.getElementById('projectStatus').textContent = getStatusText(project.status) || '未开始';
+                document.getElementById('startDate').textContent = project.start_date || '';
+                document.getElementById('endDate').textContent = project.end_date || '';
+                document.getElementById('myRole').textContent = project.role || '';
+                
+                // 填充富文本内容
+                document.getElementById('projectBackground').innerHTML = project.bg_req || '';
+                document.getElementById('quantitativeResults').innerHTML = project.outcome || '';
+                document.getElementById('retrospect').innerHTML = project.review || '';
+                document.getElementById('futurePlan').innerHTML = project.plan || '';
+            })
+            .catch(error => {
+                if (error.message !== 'Unauthorized') {
+                    console.error('获取项目数据异常:', error);
+                    showToast('网络错误，请检查网络连接', 'error');
+                }
+            });
+        }
+
+        // 将项目状态数值转换为对应的文本
+        function getStatusText(statusValue) {
+            switch (statusValue) {
+                case 0:
+                    return '未开始';
+                case 1:
+                    return '进行中';
+                case 2:
+                    return '已完成';
+                case 3:
+                    return '已搁置';
+                default:
+                    return '未开始';
+            }
+        }
+
+        // 跳转到编辑页面
+        function editProject() {
+            const projectId = document.getElementById('projectId').value;
+            if (projectId) {
+                window.location.href = `edit_project.html?id=${projectId}`;
+            } else {
+                showToast('无法编辑项目，缺少项目ID', 'error');
+            }
+        }
+
+        // 显示提示消息
+        function showToast(message, type) {
+            // 创建提示消息元素
+            const toastHTML = `
+                <div class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
+                    <div class="d-flex">
+                        <div class="toast-body ${type === 'success' ? 'bg-success' : 'bg-danger'} text-white" style="padding: 12px 20px; flex: 1;">
+                            ${message}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // 获取或创建容器
+            let toastContainer = document.getElementById('toastContainer');
+            if (!toastContainer) {
+                toastContainer = document.createElement('div');
+                toastContainer.id = 'toastContainer';
+                toastContainer.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 1050;';
+                document.body.appendChild(toastContainer);
+            }
+
+            // 添加消息到容器
+            const toastEl = document.createRange().createContextualFragment(toastHTML).firstElementChild;
+            toastContainer.appendChild(toastEl);
+
+            // 显示消息
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+
+            // 消息结束后移除元素
+            toastEl.addEventListener('hidden.bs.toast', function () {
+                toastEl.remove();
+            });
+        }
+    </script>
+</body>
+</html>

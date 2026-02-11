@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIReport - 编辑报告</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="assets/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="assets/css/bootstrap-icons.css">
+    <!-- Quill.js CSS -->
+    <link href="assets/css/quill.snow.css" rel="stylesheet">
+    <!-- Quill Better Table CSS -->
+    <link href="assets/css/quill-better-table.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background-color: #f1f5f9;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .content-wrapper {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--box-shadow-lg);
+            padding: 25px;
+            min-height: calc(100vh - 40px);
+        }
+
+        .report-header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .btn {
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-weight: 400;
+            transition: var(--transition);
+            font-size: 0.85rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            padding: 6px 16px;
+        }
+
+        .btn-primary:hover {
+            background-color: #3654d3;
+            border-color: #3654d3;
+        }
+
+        .btn-secondary {
+            background-color: #e9ecef;
+            border: 1px solid #ced4da;
+            color: #495057;
+            padding: 6px 12px;
+        }
+
+        .btn-secondary:hover {
+            background-color: #dee2e6;
+            border-color: #adb5bd;
+        }
+
+
+        /* Quill editor custom styles */
+        .ql-toolbar {
+            border: 1px solid var(--border-color);
+            border-radius: 6px 6px 0 0;
+            border-bottom: none;
+        }
+
+        .ql-container {
+            border: 1px solid var(--border-color);
+            border-radius: 0 0 6px 6px;
+            min-height: 400px;
+            font-family: inherit;
+        }
+
+        .ql-editor {
+            min-height: 400px;
+            font-size: 0.9rem;
+        }
+
+        /* 表格样式 */
+        .ql-editor table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 12px 0;
+        }
+
+        .ql-editor table td,
+        .ql-editor table th {
+            border: 1px solid #dee2e6;
+            padding: 6px;
+        }
+
+        .ql-editor table th {
+            background-color: #f8f9fa;
+            text-align: left;
+        }
+
+        /* 标题样式 */
+        .ql-editor h1,
+        .ql-editor h2,
+        .ql-editor h3,
+        .ql-editor h4,
+        .ql-editor h5,
+        .ql-editor h6 {
+            margin: 16px 0 10px 0;
+            font-weight: bold;
+        }
+
+        /* 段落样式 */
+        .ql-editor p {
+            margin: 0 0 10px 0;
+        }
+
+        /* 列表样式 */
+        .ql-editor ul,
+        .ql-editor ol {
+            padding-left: 20px;
+            margin: 0 0 10px 0;
+        }
+
+        .ql-editor li {
+            margin: 2px 0;
+        }
+
+        /* 引用块样式 */
+        .ql-editor blockquote {
+            border-left: 4px solid #ccc;
+            margin: 10px 0;
+            padding-left: 16px;
+        }
+
+        /* 代码块样式 */
+        .ql-editor pre {
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            padding: 10px;
+            font-family: monospace;
+            overflow: auto;
+        }
+
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        .loading-content {
+            text-align: center;
+        }
+
+        /* Toast styles */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1051;
+        }
+
+        .toast {
+            border-radius: 10px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+
+            .content-wrapper {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="content-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="mb-0">编辑报告</h4>
+        <div>
+            <button class="btn btn-secondary me-2" id="backToList">
+                <i class="bi bi-arrow-left-circle"></i> 返回报告列表
+            </button>
+            <button class="btn btn-primary" id="saveReport">
+                <i class="bi bi-save"></i> 保存报告
+            </button>
+        </div>
+    </div>
+
+    <!-- 提示信息 -->
+    <div class="alert alert-info alert-dismissible fade show small py-2 px-3 mb-3" role="alert">
+        <i class="bi bi-info-circle-fill me-1"></i>
+        <strong>提示：</strong>选中一段内容可以AI一键优化，AI生成内容可能会存在错误，请自行校验。
+    </div>
+
+    <!-- 富文本编辑器 -->
+    <div id="reportEditor">
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">加载中...</span>
+            </div>
+            <div class="mt-2">报告加载中...</div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading 遮罩 -->
+<div id="loadingOverlay" class="loading-overlay">
+    <div class="loading-content">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">加载中...</span>
+        </div>
+        <div class="mt-2" id="loadingText">正在加载报告</div>
+    </div>
+</div>
+
+<!-- Toast容器 -->
+<div id="toastContainer" class="toast-container"></div>
+
+<!-- 文本优化按钮 -->
+<div id="optimizeButtonContainer" style="position: fixed; display: none; z-index: 1000;">
+    <button id="optimizeButton" class="btn btn-primary">
+        <i class="bi bi-magic"></i> 一键优化
+    </button>
+</div>
+
+<!-- 先引入配置 -->
+<script src="assets/js/config.js"></script>
+<!-- Bootstrap JS -->
+<script src="assets/js/bootstrap.bundle.min.js"></script>
+<!-- Quill.js -->
+<script src="assets/js/quill.min.js"></script>
+<!-- Quill Better Table JS -->
+<script src="assets/js/quill-better-table.js"></script>
+<script>
+    // DOM元素
+    const backToListBtn = document.getElementById('backToList');
+    const saveReportBtn = document.getElementById('saveReport');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+
+    // 初始化富文本编辑器
+    let quill;
+
+    // 返回报告列表按钮
+    backToListBtn.addEventListener('click', function () {
+        window.location.href = 'report.html';
+    });
+
+    // 保存报告按钮
+    saveReportBtn.addEventListener('click', function () {
+        saveReport();
+    });
+
+    // 初始化页面
+    document.addEventListener('DOMContentLoaded', function () {
+        initializeEditor();
+        loadReport();
+        setupOptimizeButton();
+    });
+
+    // 初始化富文本编辑器
+    function initializeEditor() {
+        // 注册 quill-better-table 模块
+        Quill.register({
+            'modules/better-table': quillBetterTable
+        }, true);
+
+        quill = new Quill('#reportEditor', {
+            theme: 'snow',
+            modules: {
+                table: false,  // 禁用默认表格
+                'better-table': {
+                    operationMenu: {
+                        items: {
+                            unmergeCells: {
+                                text: '取消合并单元格'
+                            },
+                            mergeCells: {
+                                text: '合并单元格'
+                            },
+                            deleteColumn: {
+                                text: '删除列'
+                            },
+                            deleteRow: {
+                                text: '删除行'
+                            },
+                            deleteTable: {
+                                text: '删除表格'
+                            },
+                            insertColumnRight: {
+                                text: '右侧插入列'
+                            },
+                            insertColumnLeft: {
+                                text: '左侧插入列'
+                            },
+                            insertRowUp: {
+                                text: '上方插入行'
+                            },
+                            insertRowDown: {
+                                text: '下方插入行'
+                            }
+                        }
+                    }
+                },
+                keyboard: {
+                    bindings: quillBetterTable.keyboardBindings
+                },
+                toolbar: {
+                    container: [
+                        [{'header': [1, 2, 3, 4, 5, 6, false]}],
+                        ['bold', 'italic', 'underline', 'strike'],
+                        [{'color': []}, {'background': []}],
+                        [{'script': 'sub'}, {'script': 'super'}],
+                        [{'list': 'ordered'}, {'list': 'bullet'}],
+                        [{'indent': '-1'}, {'indent': '+1'}],
+                        [{'align': []}],
+                        ['blockquote', 'code-block'],
+                        ['clean'],
+                        ['table']  // 添加表格按钮到工具栏
+                    ],
+                    handlers: {
+                        table: function () {
+                            const tableModule = quill.getModule('better-table');
+                            tableModule.insertTable(3, 3);
+                        }
+                    }
+                }
+            },
+            placeholder: '请输入报告内容...'
+        });
+    }
+
+    // 显示/隐藏加载遮罩
+    function showLoading(show, text) {
+        if (show) {
+            loadingOverlay.style.display = 'flex';
+            if (text) {
+                document.getElementById('loadingText').textContent = text;
+            }
+        } else {
+            loadingOverlay.style.display = 'none';
+        }
+    }
+
+    // 获取URL参数
+    function getUrlParameter(name) {
+        name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
+        var regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
+        var results = regex.exec(window.location.search);
+        return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
+    }
+
+    // 从后端加载报告数据
+    function loadReport() {
+        const reportId = getUrlParameter('id');
+        if (!reportId) {
+            showToast('缺少报告ID参数', 'error');
+            return;
+        }
+
+        const token = localStorage.getItem('token');
+        fetch(window.AppConfig.baseURL + '/report/' + reportId, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 401) {
+                    showToast('登录已过期，请重新登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                    throw new Error('Unauthorized');
+                } else if (response.status === 404) {
+                    showToast('报告不存在', 'error');
+                    throw new Error('Report not found');
+                } else {
+                    showToast('获取报告失败，HTTP状态码: ' + response.status, 'error');
+                    throw new Error('Network response was not ok.');
+                }
+            })
+            .then(result => {
+                if (result.success) {
+                    const report = result.data.report || result.data;
+                    renderReport(report);
+                } else {
+                    showToast('获取报告失败: ' + (result.message || '未知错误'), 'error');
+                }
+            })
+            .catch(error => {
+                if (error.message !== 'Unauthorized' && error.message !== 'Report not found') {
+                    console.error('获取报告异常:', error);
+                    showToast('网络错误，请检查网络连接', 'error');
+                }
+            });
+    }
+
+    // 渲染报告到编辑器
+    function renderReport(report) {
+        // 清除初始加载内容
+        const editorContainer = document.querySelector('#reportEditor .ql-editor');
+        if (editorContainer) {
+            // 清空编辑器容器中的所有初始内容
+            editorContainer.innerHTML = '';
+        }
+
+        // 设置报告内容到富文本编辑器
+        if (report.content) {
+            // 使用 clipboard.dangerouslyPasteHTML 方法来正确设置富文本内容
+            quill.clipboard.dangerouslyPasteHTML(report.content);
+        } else {
+            quill.setText('');
+        }
+    }
+
+
+    // 保存报告
+    function saveReport() {
+        const reportId = getUrlParameter('id');
+        if (!reportId) {
+            showToast('缺少报告ID参数', 'error');
+            return;
+        }
+
+        // 在获取HTML内容前，先清理表格临时元素
+        const tableModule = quill.getModule('better-table');
+        if (tableModule && typeof tableModule.deleteTableTemporary === 'function') {
+            tableModule.deleteTableTemporary();
+        }
+
+        // 获取富文本编辑器中的内容，保留原始格式
+        let content = quill.root.innerHTML;
+
+        // 添加表格内联样式处理函数
+        function saveWithTableStyles(content) {
+          // 1. 创建临时 DOM 元素处理
+          const tempDiv = document.createElement('div');
+          tempDiv.innerHTML = content;
+          
+          // 2. 为表格添加内联样式
+          const tables = tempDiv.querySelectorAll('table');
+          tables.forEach(table => {
+            // 添加边框和内边距
+            table.style.borderCollapse = 'collapse';
+            table.style.width = '100%';
+            table.style.margin = '12px 0'; // 使用与CSS中相同的值
+            
+            // 处理表格单元格
+            const cells = table.querySelectorAll('td, th');
+            cells.forEach(cell => {
+              cell.style.border = '1px solid #dee2e6'; // 使用与CSS中相同的值
+              cell.style.padding = '6px'; // 使用与CSS中相同的值
+              cell.style.minWidth = '50px';
+            });
+            
+            // 表头样式
+            const headers = table.querySelectorAll('th');
+            headers.forEach(th => {
+              th.style.backgroundColor = '#f8f9fa'; // 使用与CSS中相同的值
+              th.style.fontWeight = 'bold';
+              th.style.textAlign = 'left'; // 使用与CSS中相同的值
+            });
+          });
+          
+          // 3. 返回处理后的 HTML
+          return tempDiv.innerHTML;
+        }
+
+        // 应用表格样式处理
+        content = saveWithTableStyles(content);
+
+        // 移除编辑器特定的属性，但保留用户定义的样式
+        content = content.replace(/class="ql-(?!editor\b)\w+"/g, '');
+
+        // 保留表格相关的 data 属性，移除其他不必要的 data 属性
+        content = content.replace(/data-(?!row\b|cell\b|rowspan\b|colspan\b)[\w-]+="[^"]*"/g, '');
+
+        // 构造请求数据 - 符合后端 ReportUpdate 模型要求
+        const requestData = {
+            reportID: parseInt(reportId),
+            content: content
+        };
+
+        // 显示加载遮罩
+        showLoading(true, '正在保存报告...');
+
+        // 发送请求到后端
+        const token = localStorage.getItem('token');
+        fetch(window.AppConfig.baseURL + '/report', {
+            method: 'PUT',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(requestData)
+        })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 401) {
+                    showToast('登录已过期，请重新登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                    throw new Error('Unauthorized');
+                } else {
+                    showToast('保存报告失败，HTTP状态码: ' + response.status, 'error');
+                    throw new Error('Network response was not ok.');
+                }
+            })
+            .then(result => {
+                // 隐藏加载遮罩
+                showLoading(false);
+
+                if (result.success) {
+                    // 保存成功后跳转到报告查看页面
+                    const reportId = getUrlParameter('id');
+                    window.location.href = 'report_view.html?id=' + reportId;
+                } else {
+                    showToast('保存报告失败: ' + (result.message || '未知错误'), 'error');
+                }
+            })
+            .catch(error => {
+                // 隐藏加载遮罩
+                showLoading(false);
+                if (error.message !== 'Unauthorized') {
+                    console.error('保存报告异常:', error);
+                    showToast('网络错误，请检查网络连接', 'error');
+                }
+            });
+    }
+
+    // 显示提示消息
+    function showToast(message, type) {
+        // 创建提示消息元素
+        const toastHTML = `
+                <div class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
+                    <div class="d-flex">
+                        <div class="toast-body ${type === 'success' ? 'bg-success' : 'bg-danger'} text-white" style="padding: 12px 20px; flex: 1;">
+                            ${message}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+        // 获取或创建容器
+        let toastContainer = document.getElementById('toastContainer');
+        if (!toastContainer) {
+            toastContainer = document.createElement('div');
+            toastContainer.id = 'toastContainer';
+            toastContainer.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 1050;';
+            document.body.appendChild(toastContainer);
+        }
+
+        // 添加消息到容器
+        const toastEl = document.createRange().createContextualFragment(toastHTML).firstElementChild;
+        toastContainer.appendChild(toastEl);
+
+        // 显示消息
+        const toast = new bootstrap.Toast(toastEl);
+        toast.show();
+
+        // 消息结束后移除元素
+        toastEl.addEventListener('hidden.bs.toast', function () {
+            toastEl.remove();
+        });
+    }
+
+    // 设置优化按钮
+    function setupOptimizeButton() {
+        const optimizeButtonContainer = document.getElementById('optimizeButtonContainer');
+        const optimizeButton = document.getElementById('optimizeButton');
+        
+        // 监听编辑器选择事件
+        quill.on('selection-change', function(range, oldRange, source) {
+            if (range && range.length >= 5) { // 只有选中5个字符及以上才显示按钮
+                try {
+                    // 获取选中文本的边界坐标
+                    const bounds = quill.getBounds(range.index, range.length);
+                    const containerRect = quill.container.getBoundingClientRect();
+                    
+                    // 计算按钮位置，紧贴选中文本
+                    const buttonLeft = containerRect.left + bounds.left;
+                    const buttonTop = containerRect.top + bounds.top - 40; // 紧贴选中文本上方
+                    
+                    // 确保按钮不会出现在屏幕外
+                    const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
+                    const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+                    
+                    // 设置按钮位置
+                    optimizeButtonContainer.style.left = Math.max(10, Math.min(buttonLeft, viewportWidth - 100)) + 'px';
+                    optimizeButtonContainer.style.top = Math.max(10, Math.min(buttonTop, viewportHeight - 50)) + 'px';
+                    optimizeButtonContainer.style.display = 'block';
+                } catch (error) {
+                    console.error('计算优化按钮位置时出错:', error);
+                    // 出错时隐藏按钮
+                    optimizeButtonContainer.style.display = 'none';
+                }
+            } else {
+                // 隐藏优化按钮
+                optimizeButtonContainer.style.display = 'none';
+            }
+        });
+        
+        // 监听窗口滚动事件，更新按钮位置
+        window.addEventListener('scroll', function() {
+            const selection = quill.getSelection();
+            if (selection && selection.length >= 5) { // 只有选中5个字符及以上才显示按钮
+                try {
+                    const bounds = quill.getBounds(selection.index, selection.length);
+                    const containerRect = quill.container.getBoundingClientRect();
+                    
+                    const buttonLeft = containerRect.left + bounds.left;
+                    const buttonTop = containerRect.top + bounds.top - 40;
+                    
+                    const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
+                    const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+                    
+                    optimizeButtonContainer.style.left = Math.max(10, Math.min(buttonLeft, viewportWidth - 100)) + 'px';
+                    optimizeButtonContainer.style.top = Math.max(10, Math.min(buttonTop, viewportHeight - 50)) + 'px';
+                } catch (error) {
+                    console.error('滚动时更新按钮位置出错:', error);
+                    optimizeButtonContainer.style.display = 'none';
+                }
+            } else {
+                optimizeButtonContainer.style.display = 'none';
+            }
+        });
+        
+        // 监听窗口大小变化事件
+        window.addEventListener('resize', function() {
+            const selection = quill.getSelection();
+            if (selection && selection.length >= 5) { // 只有选中5个字符及以上才显示按钮
+                // 重新触发一次选择事件以更新按钮位置
+                quill.setSelection(selection); 
+            } else {
+                optimizeButtonContainer.style.display = 'none';
+            }
+        });
+        
+        // 点击优化按钮事件
+        optimizeButton.addEventListener('click', function() {
+            const selection = quill.getSelection();
+            if (selection && selection.length >= 5) { // 只有选中5个字符及以上才处理
+                const selectedText = quill.getText(selection.index, selection.length);
+                optimizeSelectedText(selection, selectedText);
+            }
+        });
+    }
+    
+    // 优化选中文本
+    function optimizeSelectedText(selection, selectedText) {
+        // 显示加载遮罩
+        showLoading(true, '正在优化文本...');
+        
+        // 获取token
+        const token = localStorage.getItem('token');
+        
+        // 构造查询参数
+        const queryParams = new URLSearchParams({ text: selectedText });
+        
+        // 发送到后端优化接口
+        fetch(window.AppConfig.baseURL + '/report/optimize?' + queryParams.toString(), {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        })
+        .then(response => {
+            if (response.ok) {
+                return response.json();
+            } else if (response.status === 401) {
+                showToast('登录已过期，请重新登录', 'error');
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 2000);
+                throw new Error('Unauthorized');
+            } else {
+                showToast('优化失败，HTTP状态码: ' + response.status, 'error');
+                throw new Error('Network response was not ok.');
+            }
+        })
+        .then(result => {
+            // 隐藏加载遮罩
+            showLoading(false);
+            
+            if (result.success) {
+                // 替换选中的文本为优化后的文本
+                quill.deleteText(selection.index, selection.length);
+                quill.insertText(selection.index, result.data.text);
+                quill.setSelection(selection.index, result.data.text.length);
+                showToast('文本优化成功', 'success');
+            } else {
+                showToast('文本优化失败: ' + (result.message || '未知错误'), 'error');
+            }
+        })
+        .catch(error => {
+            // 隐藏加载遮罩
+            showLoading(false);
+            if (error.message !== 'Unauthorized') {
+                console.error('优化文本异常:', error);
+                showToast('网络错误，请检查网络连接', 'error');
+            }
+        });
+    }
+</script>
+</body>
+</html>

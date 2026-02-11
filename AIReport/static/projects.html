@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIReport - 项目管理</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="assets/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="assets/css/bootstrap-icons.css">
+    <!-- Flatpickr CSS -->
+    <link rel="stylesheet" href="assets/css/flatpickr.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --primary-light: #edf2ff;
+            --secondary-color: #764ba2;
+            --accent-color: #4cc9f0;
+            --success-color: #4ade80;
+            --warning-color: #f59e0b;
+            --danger-color: #f44336;
+            --sidebar-bg: #2c3e50;
+            --sidebar-hover: #34495e;
+            --header-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --text-light: #f8f9fa;
+            --text-dark: #1e293b;
+            --gray-100: #f8f9fa;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --box-shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --sidebar-width: 210px;
+            --header-height: 60px;
+            
+            /* 项目状态颜色 */
+            --status-not-started: #9ca3af; /* 未开始 - 灰色 */
+            --status-in-progress: #3b82f6; /* 进行中 - 蓝色 */
+            --status-completed: #10b981;   /* 已完成 - 绿色 */
+            --status-on-hold: #f59e0b;     /* 已搁置 - 黄色 */
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background-color: #f1f5f9;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .content-wrapper {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--box-shadow-lg);
+            padding: 25px;
+            min-height: calc(100vh - 40px);
+        }
+
+        .search-container {
+            background-color: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-label {
+            font-weight: 400;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+        }
+
+        .form-control::placeholder {
+            color: #adb5bd;
+        }
+
+        .form-control[type="date"] {
+            cursor: pointer;
+        }
+
+        .form-control[type="date"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+        }
+
+        .form-control[type="date"]::placeholder {
+            color: #adb5bd;
+        }
+
+        .form-control[type="date"]:not(:focus)::placeholder {
+            color: transparent;
+        }
+
+        .form-control[type="date"][value=""]::placeholder {
+            color: #adb5bd;
+        }
+
+        .form-select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+        }
+
+        .btn {
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-weight: 400;
+            transition: var(--transition);
+            font-size: 0.85rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            padding: 6px 16px;
+            height: 38px;
+        }
+
+        .btn-primary:hover {
+            background-color: #3654d3;
+            border-color: #3654d3;
+        }
+
+        .btn-secondary {
+            background-color: #e9ecef;
+            border: 1px solid #ced4da;
+            color: #495057;
+            padding: 6px 12px;
+            height: 38px;
+        }
+
+        .btn-secondary:hover {
+            background-color: #dee2e6;
+            border-color: #adb5bd;
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 0.8rem;
+        }
+
+        /* 项目卡片样式 */
+        .projects-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .project-card {
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
+            min-height: 150px;
+        }
+
+        .project-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 不同状态的卡片背景色 */
+        .card-status-not-started {
+            background-color: #f3f4f6;
+        }
+
+        .card-status-in-progress {
+            background-color: #dbeafe;
+        }
+
+        .card-status-completed {
+            background-color: #dcfce7;
+        }
+
+        .card-status-on-hold {
+            background-color: #fef3c7;
+        }
+
+        .project-card-header {
+            padding: 30px 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+            margin-right: 20px;
+        }
+
+        .project-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+        }
+
+        .project-status {
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            align-self: center;
+        }
+
+        .status-not-started {
+            background-color: #e5e7eb;
+            color: #4b5563;
+        }
+
+        .status-in-progress {
+            background-color: #bfdbfe;
+            color: #1d4ed8;
+        }
+
+        .status-completed {
+            background-color: #bbf7d0;
+            color: #15803d;
+        }
+
+        .status-on-hold {
+            background-color: #fde68a;
+            color: #b45309;
+        }
+
+        /* 操作按钮区域 */
+        .project-actions {
+            display: flex;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            padding: 5px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 0 0 10px 10px;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+        }
+
+        .project-card:hover .project-actions {
+            transform: translateY(0);
+        }
+
+        .action-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 6px 0;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #666;
+        }
+
+        .action-btn:hover {
+            background-color: rgba(0, 0, 0, 0.03);
+            color: #333;
+        }
+
+        .action-btn i {
+            font-size: 0.9rem;
+            margin-bottom: 2px;
+        }
+
+        .action-btn.view {
+            color: var(--primary-color);
+        }
+
+        .action-btn.action-management {
+            color: #1d4ed8;
+        }
+
+        .action-btn.edit {
+            color: #4caf50;
+        }
+
+        .action-btn.delete {
+            color: var(--danger-color);
+        }
+
+        /* 无项目提示样式 */
+        .no-projects-message {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 300px;
+            width: 100%;
+            grid-column: 1 / -1; /* 跨越所有列 */
+        }
+
+        .no-projects-text {
+            font-size: 1.6rem;
+            color: #64748b;
+            text-align: center;
+            width: 100%;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+            
+            .content-wrapper {
+                padding: 15px;
+            }
+            
+            .search-container {
+                padding: 15px;
+            }
+            
+            .projects-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="content-wrapper">
+        <!-- 搜索区域 -->
+        <div class="search-container">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">项目名称</label>
+                    <input type="text" class="form-control" id="searchName" placeholder="输入项目名称">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">项目状态</label>
+                    <select class="form-select" id="searchStatus">
+                        <option value="">全部状态</option>
+                        <option value="0">未开始</option>
+                        <option value="1">进行中</option>
+                        <option value="2">已完成</option>
+                        <option value="3">已搁置</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">项目时间</label>
+                    <input type="text" class="form-control" id="searchDate" placeholder="选择日期">
+                </div>
+                <div class="col-md-3 mb-3 d-flex align-items-end">
+                    <button class="btn btn-primary me-2" id="searchBtn">
+                        <i class="bi bi-search"></i> 搜索
+                    </button>
+                    <button class="btn btn-success ms-auto" id="addProjectBtn">
+                        <i class="bi bi-plus-circle"></i> 添加项目
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 项目卡片容器 -->
+        <div class="projects-container" id="projectsContainer">
+            <!-- 项目卡片将通过JavaScript动态填充 -->
+            <div class="text-center py-5 text-muted">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">加载中...</span>
+                </div>
+                <div class="mt-2">数据加载中...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 先引入配置 -->
+    <script src="assets/js/config.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="assets/js/bootstrap.bundle.min.js"></script>
+    <!-- Flatpickr JS -->
+    <script src="assets/js/flatpickr.js"></script>
+    <script src="assets/js/zh.js"></script>
+    
+    <!-- 删除确认模态框 -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteModalLabel">确认删除</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>确定要删除项目 <strong id="deleteProjectName"></strong> 吗？</p>
+                    <input type="hidden" id="deleteProjectId">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">删除</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 项目数据
+        let projects = [];
+        let filteredProjects = [];
+        let deleteModal;
+
+        // DOM元素
+        const searchName = document.getElementById('searchName');
+        const searchStatus = document.getElementById('searchStatus');
+        const searchDate = document.getElementById('searchDate');
+        const searchBtn = document.getElementById('searchBtn');
+        const addProjectBtn = document.getElementById('addProjectBtn');
+        const projectsContainer = document.getElementById('projectsContainer');
+        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化模态框
+            deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            
+            // 初始化日期选择器
+            initializeDatePickers();
+            
+            loadProjects();
+            
+            // 添加项目按钮事件
+            addProjectBtn.addEventListener('click', function() {
+                window.location.href = 'add_project.html';
+            });
+            
+            // 搜索按钮事件
+            searchBtn.addEventListener('click', function() {
+                performSearch();
+            });
+            
+            // 回车搜索
+            document.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+            
+            // 确认删除按钮事件
+            confirmDeleteBtn.addEventListener('click', function() {
+                performDelete();
+            });
+        });
+
+        // 初始化日期选择器
+        function initializeDatePickers() {
+            // 搜索栏日期选择器 - 只能选择单个日期
+            flatpickr("#searchDate", {
+                dateFormat: "Y-m-d",
+                locale: "zh",
+                allowInput: false,
+                clickOpens: true,
+                mode: "single", // 只能选择单个日期
+                placeholder: "选择日期"
+            });
+        }
+
+        // 执行搜索
+        function performSearch() {
+            const name = searchName.value.trim().toLowerCase();
+            const status = searchStatus.value;
+            const dateRange = searchDate.value;
+            
+            filteredProjects = projects.filter(project => {
+                // 按名称筛选
+                const nameMatch = name ? project.name.toLowerCase().includes(name) : true;
+                
+                // 按状态筛选
+                const statusMatch = status !== '' ? project.status == status : true;
+                
+                // 按日期筛选 - 检查选定日期是否在项目期间内
+                let dateMatch = true;
+                if (dateRange) {
+                    // 解析选定的日期
+                    const selectedDate = new Date(dateRange);
+                    
+                    // 获取项目的开始和结束时间
+                    const projectStartDate = project.start_date ? new Date(project.start_date) : null;
+                    const projectEndDate = project.end_date ? new Date(project.end_date) : null;
+                    
+                    // 判断选定日期是否在项目时间范围内
+                    if (projectStartDate && projectEndDate) {
+                        // 项目有明确的开始和结束日期
+                        dateMatch = selectedDate >= projectStartDate && selectedDate <= projectEndDate;
+                    } else if (projectStartDate) {
+                        // 项目只有开始日期，没有结束日期
+                        dateMatch = selectedDate >= projectStartDate;
+                    } else if (projectEndDate) {
+                        // 项目只有结束日期，没有开始日期
+                        dateMatch = selectedDate <= projectEndDate;
+                    } else {
+                        // 项目没有设置时间范围
+                        dateMatch = false;
+                    }
+                }
+                
+                return nameMatch && statusMatch && dateMatch;
+            });
+            
+            renderProjects();
+        }
+
+        // 从后端加载项目数据
+        function loadProjects() {
+            const token = localStorage.getItem('token');
+            fetch(window.AppConfig.baseURL + '/project', {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 401) {
+                    showToast('登录已过期，请重新登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                    throw new Error('Unauthorized');
+                } else {
+                    showToast('获取项目数据失败，HTTP状态码: ' + response.status, 'error');
+                    renderProjects(); // 显示错误状态
+                    throw new Error('Network response was not ok.');
+                }
+            })
+            .then(result => {
+                if (result.success) {
+                    projects = result.data.projects || result.data;
+                    filteredProjects = [...projects];
+                    renderProjects();
+                } else {
+                    showToast('获取项目数据失败: ' + (result.message || '未知错误'), 'error');
+                    renderProjects(); // 显示错误状态
+                }
+            })
+            .catch(error => {
+                if (error.message !== 'Unauthorized') {
+                    console.error('获取项目数据异常:', error);
+                    showToast('网络错误，请检查网络连接', 'error');
+                    renderProjects(); // 显示错误状态
+                }
+            });
+        }
+
+        // 渲染项目卡片
+        function renderProjects() {
+            // 清空容器
+            projectsContainer.innerHTML = '';
+
+            if (filteredProjects.length > 0) {
+                // 创建项目卡片 (只显示项目名称和状态)
+                filteredProjects.forEach(project => {
+                    const card = document.createElement('div');
+                    card.className = `project-card ${getCardBackgroundClass(project.status)}`;
+                    card.innerHTML = `
+                        <div class="project-card-header">
+                            <h5 class="project-title">${project.name}</h5>
+                            <div class="project-status ${getStatusClass(project.status)}">
+                                ${getStatusText(project.status)}
+                            </div>
+                        </div>
+                        <div class="project-actions">
+                            <button class="action-btn view" onclick="viewProject(${project.id})">
+                                <i class="bi bi-eye"></i>
+                                <span>查看</span>
+                            </button>
+                            <button class="action-btn action-management" onclick="manageActions(${project.id})">
+                                <i class="bi bi-list-task"></i>
+                                <span>行动</span>
+                            </button>
+                            <button class="action-btn edit" onclick="editProject(${project.id})">
+                                <i class="bi bi-pencil"></i>
+                                <span>编辑</span>
+                            </button>
+                            <button class="action-btn delete" onclick="deleteProject(${project.id})">
+                                <i class="bi bi-trash"></i>
+                                <span>删除</span>
+                            </button>
+                        </div>
+                    `;
+                    projectsContainer.appendChild(card);
+                });
+            } else {
+                // 如果没有数据，显示提示信息
+                const isEmptySearch = searchName.value.trim() !== '' || 
+                                     searchStatus.value !== '' || 
+                                     searchDate.value !== '';
+                
+                const messageContainer = document.createElement('div');
+                messageContainer.className = 'no-projects-message';
+                
+                const message = document.createElement('div');
+                message.className = 'no-projects-text';
+                message.textContent = isEmptySearch ? '未检索到项目' : '暂无项目数据';
+                
+                messageContainer.appendChild(message);
+                projectsContainer.appendChild(messageContainer);
+            }
+        }
+
+        // 查看项目详情
+        function viewProject(projectId) {
+            // 跳转到项目详情页面
+            window.location.href = `detail_project.html?id=${projectId}`;
+        }
+
+        // 行动管理
+        function manageActions(projectId) {
+            // 跳转到行动管理页面，传递项目ID
+            window.location.href = `action.html?id=${projectId}`;
+        }
+
+        // 编辑项目
+        function editProject(projectId) {
+            // 跳转到编辑页面，传递项目ID
+            window.location.href = `edit_project.html?id=${projectId}`;
+        }
+
+        // 删除项目
+        function deleteProject(projectId) {
+            const project = projects.find(p => p.id === projectId);
+            if (project) {
+                // 设置删除确认模态框内容
+                document.getElementById('deleteProjectId').value = projectId;
+                document.getElementById('deleteProjectName').textContent = project.name;
+                
+                // 显示模态框
+                deleteModal.show();
+            }
+        }
+        
+        // 执行删除操作
+        function performDelete() {
+            const projectId = parseInt(document.getElementById('deleteProjectId').value);
+            
+            const token = localStorage.getItem('token');
+            fetch(window.AppConfig.baseURL + '/project', {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ 
+                    id: projectId
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 401) {
+                    showToast('登录已过期，请重新登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                    throw new Error('Unauthorized');
+                } else {
+                    showToast('删除项目失败，HTTP状态码: ' + response.status, 'error');
+                    throw new Error('Network response was not ok.');
+                }
+            })
+            .then(result => {
+                if (result.success) {
+                    showToast('项目删除成功', 'success');
+                    deleteModal.hide();
+                    loadProjects(); // 重新加载项目列表
+                } else {
+                    showToast('删除项目失败: ' + (result.message || '未知错误'), 'error');
+                }
+            })
+            .catch(error => {
+                if (error.message !== 'Unauthorized') {
+                    console.error('删除项目异常:', error);
+                    showToast('网络错误，请检查网络连接', 'error');
+                }
+            });
+        }
+
+        // 获取状态文本
+        function getStatusText(status) {
+            switch(status) {
+                case 0: return '未开始';
+                case 1: return '进行中';
+                case 2: return '已完成';
+                case 3: return '已搁置';
+                default: return '未知状态';
+            }
+        }
+
+        // 获取状态样式类
+        function getStatusClass(status) {
+            switch(status) {
+                case 0: return 'status-not-started';
+                case 1: return 'status-in-progress';
+                case 2: return 'status-completed';
+                case 3: return 'status-on-hold';
+                default: return '';
+            }
+        }
+
+        // 获取卡片背景色类
+        function getCardBackgroundClass(status) {
+            switch(status) {
+                case 0: return 'card-status-not-started';
+                case 1: return 'card-status-in-progress';
+                case 2: return 'card-status-completed';
+                case 3: return 'card-status-on-hold';
+                default: return '';
+            }
+        }
+
+        // 显示提示消息
+        function showToast(message, type) {
+            // 创建提示消息元素
+            const toastHTML = `
+                <div class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
+                    <div class="d-flex">
+                        <div class="toast-body ${type === 'success' ? 'bg-success' : 'bg-danger'} text-white" style="padding: 12px 20px; flex: 1;">
+                            ${message}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 获取或创建容器
+            let toastContainer = document.getElementById('toastContainer');
+            if (!toastContainer) {
+                toastContainer = document.createElement('div');
+                toastContainer.id = 'toastContainer';
+                toastContainer.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 1050;';
+                document.body.appendChild(toastContainer);
+            }
+            
+            // 添加消息到容器
+            const toastEl = document.createRange().createContextualFragment(toastHTML).firstElementChild;
+            toastContainer.appendChild(toastEl);
+            
+            // 显示消息
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+            
+            // 消息结束后移除元素
+            toastEl.addEventListener('hidden.bs.toast', function () {
+                toastEl.remove();
+            });
+        }
+    </script>
+</body>
+</html>

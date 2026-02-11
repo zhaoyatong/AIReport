@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIReport - 报告管理</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="assets/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="assets/css/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --primary-light: #edf2ff;
+            --secondary-color: #764ba2;
+            --accent-color: #4cc9f0;
+            --success-color: #4ade80;
+            --warning-color: #f59e0b;
+            --danger-color: #f44336;
+            --sidebar-bg: #2c3e50;
+            --sidebar-hover: #34495e;
+            --header-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --text-light: #f8f9fa;
+            --text-dark: #1e293b;
+            --gray-100: #f8f9fa;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --box-shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --sidebar-width: 210px;
+            --header-height: 60px;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background-color: #f1f5f9;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .content-wrapper {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--box-shadow-lg);
+            padding: 25px;
+            min-height: calc(100vh - 40px);
+        }
+
+        .search-container {
+            background-color: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-label {
+            font-weight: 400;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+        }
+
+        .form-control::placeholder {
+            color: #adb5bd;
+        }
+
+        .form-select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+        }
+
+        .btn {
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-weight: 400;
+            transition: var(--transition);
+            font-size: 0.85rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            padding: 6px 16px;
+            height: 38px;
+        }
+
+        .btn-primary:hover {
+            background-color: #3654d3;
+            border-color: #3654d3;
+        }
+
+        .btn-secondary {
+            background-color: #e9ecef;
+            border: 1px solid #ced4da;
+            color: #495057;
+            padding: 6px 12px;
+        }
+
+        .btn-secondary:hover {
+            background-color: #dee2e6;
+            border-color: #adb5bd;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            border: 1px solid #dc3545;
+            padding: 6px 12px;
+        }
+
+        .btn-danger:hover {
+            background-color: #bb2d3b;
+            border-color: #bb2d3b;
+        }
+
+        .btn-outline-primary {
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+            padding: 6px 12px;
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-outline-danger {
+            color: #dc3545;
+            border-color: #dc3545;
+            padding: 6px 12px;
+        }
+
+        .btn-outline-danger:hover {
+            background-color: #dc3545;
+            border-color: #dc3545;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 0.8rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+        }
+
+        .table {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .table thead th {
+            background-color: #f1f5f9;
+            font-weight: 600;
+            padding: 12px 15px;
+            border-bottom: 2px solid #e2e8f0;
+            color: #334155;
+            font-size: 0.875rem;
+        }
+
+        .table tbody td {
+            padding: 8px 15px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            font-size: 0.875rem;
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .pagination {
+            margin-top: 25px;
+        }
+
+        .page-link {
+            padding: 8px 14px;
+            border-radius: 8px;
+            margin: 0 3px;
+            border: 1px solid #e2e8f0;
+            color: #64748b;
+        }
+
+        .page-link:hover {
+            background-color: #f1f5f9;
+            color: var(--primary-color);
+        }
+
+        .page-item.active .page-link {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .badge.bg-active {
+            background-color: var(--success-color);
+        }
+
+        .badge.bg-inactive {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .badge.bg-deleted {
+            background-color: var(--danger-color);
+        }
+
+        .badge.bg-normal {
+            background-color: var(--success-color);
+        }
+
+        /* Modal styles */
+        .modal-content {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .modal-header {
+            background-color: #f8f9fa;
+            color: var(--text-dark);
+            border: none;
+            padding: 6px 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-weight: 400;
+            font-size: 0.95rem;
+            color: #6c757d;
+        }
+
+        .modal-body {
+            padding: 12px;
+        }
+
+        .modal-footer {
+            padding: 6px 12px;
+            border: none;
+            background-color: #f8f9fa;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Toast styles */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1051;
+        }
+
+        .toast {
+            border-radius: 10px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+            
+            .content-wrapper {
+                padding: 15px;
+            }
+            
+            .search-container {
+                padding: 15px;
+            }
+            
+            .table thead th {
+                padding: 10px 12px;
+            }
+            
+            .table tbody td {
+                padding: 8px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="content-wrapper">
+        <!-- 搜索区域 -->
+        <div class="search-container">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="searchName" class="form-label">报告名称</label>
+                    <input type="text" class="form-control" id="searchName" placeholder="请输入报告名称">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="searchType" class="form-label">报告类型</label>
+                    <select class="form-select" id="searchType">
+                        <option value="">全部类型</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3 d-flex align-items-end">
+                    <button class="btn btn-primary me-2" id="searchBtn">
+                        <i class="bi bi-search"></i> 搜索
+                    </button>
+                    <button class="btn btn-success ms-auto" id="addReportBtn">
+                        <i class="bi bi-plus-circle"></i> 生成新报告
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 数据表格 -->
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>报告名称</th>
+                        <th>报告类型</th>
+                        <th>数据起始日期</th>
+                        <th>数据结束日期</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="reportTableBody">
+                    <!-- 数据将通过JavaScript动态填充 -->
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">加载中...</span>
+                            </div>
+                            <div class="mt-2">数据加载中...</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 分页 -->
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center" id="pagination">
+                <!-- 分页将通过JavaScript动态填充 -->
+            </ul>
+        </nav>
+    </div>
+
+    <!-- 添加/编辑报告模态框 -->
+    <div class="modal fade" id="reportModal" tabindex="-1" aria-labelledby="reportModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="reportModalLabel">生成新报告</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="reportForm">
+                        <input type="hidden" id="reportId">
+                        <div class="mb-3">
+                            <label for="reportName" class="form-label">报告名称</label>
+                            <input type="text" class="form-control" id="reportName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="reportTypeID" class="form-label">报告类型</label>
+                            <select class="form-select" id="reportTypeID" required>
+                                <option value="">请选择报告类型</option>
+                            </select>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="startDate" class="form-label">开始时间</label>
+                                <input type="date" class="form-control" id="startDate" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="endDate" class="form-label">结束时间</label>
+                                <input type="date" class="form-control" id="endDate" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="reportStyleID" class="form-label">报告风格</label>
+                            <select class="form-select" id="reportStyleID">
+                                <option value="">请选择报告风格</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="projectIDs" class="form-label">重点项目（可多选）</label>
+                            <select class="form-select" id="projectIDs" multiple>
+                                <!-- 项目选项将通过 JavaScript 动态填充 -->
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="saveReportBtn">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 删除确认模态框 -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteModalLabel">确认删除</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>确定要删除报告 <strong id="deleteReportName"></strong> 吗？</p>
+                    <input type="hidden" id="deleteReportId">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">删除</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast容器 -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- 先引入配置 -->
+    <script src="assets/js/config.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="assets/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 报告数据
+        let reports = [];
+        let filteredReports = [];
+
+        // 分页相关变量
+        let currentPage = 1;
+        const itemsPerPage = 5;
+
+        // DOM元素
+        const searchName = document.getElementById('searchName');
+        const searchType = document.getElementById('searchType');
+        const searchBtn = document.getElementById('searchBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const addReportBtn = document.getElementById('addReportBtn');
+        const reportTableBody = document.getElementById('reportTableBody');
+        const pagination = document.getElementById('pagination');
+        
+        // 初始化模态框
+        let reportModal, deleteModal;
+        
+        // 确保在DOM加载完成后初始化模态框
+        function initializeModals() {
+            if (!reportModal) {
+                reportModal = new bootstrap.Modal(document.getElementById('reportModal'));
+            }
+            if (!deleteModal) {
+                deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            }
+        }
+        
+        // 在DOM加载完成后初始化模态框
+        document.addEventListener('DOMContentLoaded', initializeModals);
+        
+        const reportForm = document.getElementById('reportForm');
+        const saveReportBtn = document.getElementById('saveReportBtn');
+        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            loadReportTypes();
+            loadReportStyles();
+            loadProjects();
+            loadReports();
+        });
+
+        // 搜索功能
+        searchBtn.addEventListener('click', function() {
+            performSearch();
+        });
+
+        // 回车搜索
+        searchName.addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+
+        // 报告类型下拉框选择不自动触发搜索，仅在点击搜索按钮时筛选
+
+        // 生成新报告按钮
+        addReportBtn.addEventListener('click', function() {
+            // 跳转到报告生成页面
+            window.location.href = 'report_generate.html';
+        });
+
+        // 保存报告按钮
+        saveReportBtn.addEventListener('click', function() {
+            saveReport();
+        });
+
+        // 确认删除按钮
+        confirmDeleteBtn.addEventListener('click', function() {
+            deleteReport();
+        });
+
+        // 从后端加载报告类型数据
+        function loadReportTypes() {
+            const token = localStorage.getItem('token');
+            fetch(window.AppConfig.baseURL + '/report/type', {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 401) {
+                    showToast('登录已过期，请重新登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                    throw new Error('Unauthorized');
+                } else {
+                    showToast('获取报告类型失败，HTTP状态码: ' + response.status, 'error');
+                    throw new Error('Network response was not ok.');
+                }
+            })
+            .then(result => {
+                if (result.success) {
+                    const reportTypes = result.data.report_types || result.data || [];
+                    renderReportTypes(reportTypes);
+                } else {
+                    showToast('获取报告类型失败: ' + (result.message || '未知错误'), 'error');
+                }
+            })
+            .catch(error => {
+                if (error.message !== 'Unauthorized') {
+                    console.error('获取报告类型异常:', error);
+                    showToast('网络错误，请检查网络连接', 'error');
+                }
+            });
+        }
+
+        // 从后端加载报告风格数据
+        function loadReportStyles() {
+            const token = localStorage.getItem('token');
+            fetch(window.AppConfig.baseURL + '/report/style', {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 401) {
+                    showToast('登录已过期，请重新登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                    throw new Error('Unauthorized');
+                } else {
+                    showToast('获取报告风格失败，HTTP状态码: ' + response.status, 'error');
+                    throw new Error('Network response was not ok.');
+                }
+            })
+            .then(result => {
+                if (result.success) {
+                    const reportStyles = result.data.styles || result.data || [];
+                    renderReportStyles(reportStyles);
+                } else {
+                    showToast('获取报告风格失败: ' + (result.message || '未知错误'), 'error');
+                }
+            })
+            .catch(error => {
+                if (error.message !== 'Unauthorized') {
+                    console.error('获取报告风格异常:', error);
+                    showToast('网络错误，请检查网络连接', 'error');
+                }
+            });
+        }
+
+        // 从后端加载项目数据
+        function loadProjects() {
+            const token = localStorage.getItem('token');
+            fetch(window.AppConfig.baseURL + '/project', {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 401) {
+                    showToast('登录已过期，请重新登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                    throw new Error('Unauthorized');
+                } else {
+                    showToast('获取项目数据失败，HTTP状态码: ' + response.status, 'error');
+                    throw new Error('Network response was not ok.');
+                }
+            })
+            .then(result => {
+                if (result.success) {
+                    const projects = result.data.projects || result.data || [];
+                    renderProjects(projects);
+                } else {
+                    showToast('获取项目数据失败: ' + (result.message || '未知错误'), 'error');
+                }
+            })
+            .catch(error => {
+                if (error.message !== 'Unauthorized') {
+                    console.error('获取项目数据异常:', error);
+                    showToast('网络错误，请检查网络连接', 'error');
+                }
+            });
+        }
+
+        // 渲染报告类型下拉列表
+        function renderReportTypes(types) {
+            // 清空原有选项（保留第一个选项）
+            const selectElement = document.getElementById('reportTypeID');
+            selectElement.innerHTML = '<option value="">请选择报告类型</option>';
+            
+            // 填充新的选项
+            types.forEach(type => {
+                const option = document.createElement('option');
+                option.value = type.id || type.value || type;
+                option.textContent = type.name || type.label || type;
+                selectElement.appendChild(option);
+            });
+        }
+
+        // 渲染报告风格下拉列表
+        function renderReportStyles(styles) {
+            // 清空原有选项（保留第一个选项）
+            const selectElement = document.getElementById('reportStyleID');
+            selectElement.innerHTML = '<option value="">请选择报告风格</option>';
+            
+            // 填充新的选项
+            styles.forEach(style => {
+                const option = document.createElement('option');
+                option.value = style.id || style.value || style;
+                option.textContent = style.name || style.label || style;
+                selectElement.appendChild(option);
+            });
+        }
+
+        // 渲染项目多选列表
+        function renderProjects(projects) {
+            // 清空原有选项
+            const selectElement = document.getElementById('projectIDs');
+            selectElement.innerHTML = '';
+            
+            // 填充新的选项
+            projects.forEach(project => {
+                const option = document.createElement('option');
+                option.value = project.id || project.value || project;
+                option.textContent = project.name || project.label || project;
+                selectElement.appendChild(option);
+            });
+        }
+
+        // 从后端加载报告数据
+        function loadReports() {
+            const token = localStorage.getItem('token');
+            fetch(window.AppConfig.baseURL + '/report', {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 401) {
+                    showToast('登录已过期，请重新登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                    throw new Error('Unauthorized');
+                } else {
+                    showToast('获取报告数据失败，HTTP状态码: ' + response.status, 'error');
+                    renderReportTable(); // 显示错误状态
+                    throw new Error('Network response was not ok.');
+                }
+            })
+            .then(result => {
+                if (result.success) {
+                    reports = result.data.reports || result.data || [];
+                    filteredReports = [...reports];
+                    renderReportTable();
+                    renderPagination();
+                } else {
+                    showToast('获取报告数据失败: ' + (result.message || '未知错误'), 'error');
+                    renderReportTable(); // 显示错误状态
+                }
+            })
+            .catch(error => {
+                if (error.message !== 'Unauthorized') {
+                    console.error('获取报告数据异常:', error);
+                    showToast('网络错误，请检查网络连接', 'error');
+                    renderReportTable(); // 显示错误状态
+                }
+            });
+        }
+
+        // 执行搜索
+        function performSearch() {
+            const nameKeyword = searchName.value.trim().toLowerCase();
+            const typeValue = searchType.options[searchType.selectedIndex].text;
+            
+            filteredReports = reports.filter(report => {
+                const nameMatch = nameKeyword ? report.name.toLowerCase().includes(nameKeyword) : true;
+                const typeMatch = typeValue && typeValue !== '全部类型' ? report.type == typeValue : true;
+                return nameMatch && typeMatch;
+            });
+            
+            currentPage = 1;
+            renderReportTable();
+            renderPagination();
+        }
+
+        // 渲染报告表格
+        function renderReportTable() {
+            // 计算当前页的报告数据
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const pageReports = filteredReports.slice(startIndex, endIndex);
+
+            // 清空表格
+            reportTableBody.innerHTML = '';
+
+            // 填充表格数据
+            if (pageReports.length > 0) {
+                pageReports.forEach((report, index) => {
+                    // 计算序号：当前页码减1乘以每页数量再加上当前项索引加1
+                    const serialNumber = startIndex + index + 1;
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><strong>${report.name}</strong></td>
+                        <td>${report.type || '-'}</td>
+                        <td>${report.start_date || '-'}</td>
+                        <td>${report.end_date || '-'}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary view-report" data-id="${report.id}">
+                                <i class="bi bi-eye"></i> 查看
+                            </button>
+                            <a href="report_edit.html?id=${report.id}" class="btn btn-sm btn-outline-primary ms-2">
+                                <i class="bi bi-pencil"></i> 编辑
+                            </a>
+                        </td>
+                    `;
+                    reportTableBody.appendChild(row);
+                });
+
+                // 移除了模态框编辑功能，改为页面跳转
+                
+                // 绑定删除按钮事件
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const reportId = parseInt(this.dataset.id);
+                        const reportName = this.dataset.name;
+                        showDeleteModal(reportId, reportName);
+                    });
+                });
+
+                // 绑定查看按钮事件
+                document.querySelectorAll('.view-report').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const reportId = parseInt(this.dataset.id);
+                        window.location.href = `report_view.html?id=${reportId}`;
+                    });
+                });
+            } else {
+                // 如果没有数据，显示提示信息
+                const row = document.createElement('tr');
+                const isEmptySearch = searchName.value.trim() !== '' || searchType.value !== '';
+                row.innerHTML = `<td colspan="5" class="text-center py-5 text-muted">${isEmptySearch ? '未找到匹配的报告' : '暂无报告数据'}</td>`;
+                reportTableBody.appendChild(row);
+            }
+        }
+
+        // 渲染分页
+        function renderPagination() {
+            const totalPages = Math.ceil(filteredReports.length / itemsPerPage);
+            
+            // 清空分页
+            pagination.innerHTML = '';
+            
+            // 如果只有一页，不显示分页
+            if (totalPages <= 1) {
+                return;
+            }
+            
+            // 上一页按钮
+            const prevLi = document.createElement('li');
+            prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+            prevLi.innerHTML = `<a class="page-link" href="#" ${currentPage === 1 ? 'tabindex="-1" aria-disabled="true"' : ''}>上一页</a>`;
+            if (currentPage > 1) {
+                prevLi.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    currentPage--;
+                    renderReportTable();
+                    renderPagination();
+                });
+            }
+            pagination.appendChild(prevLi);
+            
+            // 页码按钮
+            for (let i = 1; i <= totalPages; i++) {
+                const li = document.createElement('li');
+                li.className = `page-item ${i === currentPage ? 'active' : ''}`;
+                li.innerHTML = `<a class="page-link" href="#">${i}</a>`;
+                if (i !== currentPage) {
+                    li.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        currentPage = i;
+                        renderReportTable();
+                        renderPagination();
+                    });
+                }
+                pagination.appendChild(li);
+            }
+            
+            // 下一页按钮
+            const nextLi = document.createElement('li');
+            nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
+            nextLi.innerHTML = `<a class="page-link" href="#">下一页</a>`;
+            if (currentPage < totalPages) {
+                nextLi.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    currentPage++;
+                    renderReportTable();
+                    renderPagination();
+                });
+            }
+            pagination.appendChild(nextLi);
+        }
+
+        // 编辑报告
+        function editReport(reportId) {
+            const report = reports.find(r => r.id === reportId);
+            if (report) {
+                // 填充表单数据
+                document.getElementById('reportId').value = report.id;
+                document.getElementById('reportName').value = report.name;
+                document.getElementById('reportTypeID').value = report.type_id || '';
+                document.getElementById('startDate').value = report.start_date || '';
+                document.getElementById('endDate').value = report.end_date || '';
+                document.getElementById('reportStyleID').value = report.style_id || '';
+                
+                // 处理重点项目多选
+                const projectSelect = document.getElementById('projectIDs');
+                const projectIds = report.project_ids || report.project_id || [];
+                Array.from(projectSelect.options).forEach(option => {
+                    option.selected = projectIds.includes(parseInt(option.value));
+                });
+                
+                // 更新模态框标题
+                document.getElementById('reportModalLabel').textContent = '编辑报告';
+                
+                // 显示模态框
+                reportModal.show();
+            }
+        }
+
+        // 保存报告
+        function saveReport() {
+            // 获取表单数据
+            const reportId = document.getElementById('reportId').value;
+            const name = document.getElementById('reportName').value.trim();
+            const typeId = document.getElementById('reportTypeID').value;
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const styleId = document.getElementById('reportStyleID').value;
+            
+            // 获取选中的项目ID
+            const projectSelect = document.getElementById('projectIDs');
+            const selectedProjectIds = Array.from(projectSelect.selectedOptions)
+                .map(option => parseInt(option.value))
+                .filter(id => !isNaN(id));
+            
+            // 验证必填字段
+            if (!name) {
+                showToast('请填写报告名称', 'error');
+                return;
+            }
+            
+            if (!typeId) {
+                showToast('请选择报告类型', 'error');
+                return;
+            }
+            
+            if (!startDate) {
+                showToast('请选择开始时间', 'error');
+                return;
+            }
+            
+            if (!endDate) {
+                showToast('请选择结束时间', 'error');
+                return;
+            }
+            
+            // 构造请求数据
+            const reportData = { 
+                name, 
+                typeID: parseInt(typeId),
+                start_date: startDate,
+                end_date: endDate
+            };
+            
+            // 只有当值存在时才添加可选字段
+            if (styleId) {
+                reportData.styleID = parseInt(styleId);
+            }
+            
+            if (selectedProjectIds.length > 0) {
+                reportData.projectID = selectedProjectIds;
+            }
+            
+            const token = localStorage.getItem('token');
+            let url = window.AppConfig.baseURL + '/report';
+            let method = 'POST';
+            
+            // 如果是编辑，则更新URL和方法
+            if (reportId) {
+                url += '/' + reportId;
+                method = 'PUT';
+                reportData.id = parseInt(reportId);
+            }
+            
+            fetch(url, {
+                method: method,
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(reportData)
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 401) {
+                    showToast('登录已过期，请重新登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                    throw new Error('Unauthorized');
+                } else {
+                    showToast('保存报告失败，HTTP状态码: ' + response.status, 'error');
+                    throw new Error('Network response was not ok.');
+                }
+            })
+            .then(result => {
+                if (result.success) {
+                    showToast('报告保存成功', 'success');
+                    reportModal.hide();
+                    loadReports(); // 重新加载报告列表
+                } else {
+                    showToast('保存报告失败: ' + (result.message || '未知错误'), 'error');
+                }
+            })
+            .catch(error => {
+                if (error.message !== 'Unauthorized') {
+                    console.error('保存报告异常:', error);
+                    showToast('网络错误，请检查网络连接', 'error');
+                }
+            });
+        }
+
+        // 显示删除确认模态框
+        function showDeleteModal(reportId, reportName) {
+            document.getElementById('deleteReportId').value = reportId;
+            document.getElementById('deleteReportName').textContent = reportName;
+            // 确保模态框已初始化
+            initializeModals();
+            // 显示模态框
+            if (deleteModal) {
+                deleteModal.show();
+            } else {
+                console.error('删除模态框初始化失败');
+            }
+        }
+
+        // 删除报告
+        function deleteReport() {
+            const reportId = parseInt(document.getElementById('deleteReportId').value);
+            
+            const token = localStorage.getItem('token');
+            fetch(window.AppConfig.baseURL + `/report/${reportId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 401) {
+                    showToast('登录已过期，请重新登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                    throw new Error('Unauthorized');
+                } else {
+                    showToast('删除报告失败，HTTP状态码: ' + response.status, 'error');
+                    throw new Error('Network response was not ok.');
+                }
+            })
+            .then(result => {
+                if (result.success) {
+                    showToast('报告删除成功', 'success');
+                    // 确保模态框已初始化后再隐藏
+                    initializeModals();
+                    if (deleteModal) {
+                        deleteModal.hide();
+                    } else {
+                        // 如果模态框未正确初始化，尝试使用Bootstrap API隐藏
+                        const modalElement = document.getElementById('deleteModal');
+                        if (modalElement) {
+                            const modal = bootstrap.Modal.getInstance(modalElement);
+                            if (modal) {
+                                modal.hide();
+                            }
+                        }
+                    }
+                    loadReports(); // 重新加载报告列表
+                } else {
+                    showToast('删除报告失败: ' + (result.message || '未知错误'), 'error');
+                }
+            })
+            .catch(error => {
+                if (error.message !== 'Unauthorized') {
+                    console.error('删除报告异常:', error);
+                    showToast('网络错误，请检查网络连接', 'error');
+                }
+            });
+        }
+
+        // 显示提示消息
+        function showToast(message, type) {
+            // 创建提示消息元素
+            const toastHTML = `
+                <div class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
+                    <div class="d-flex">
+                        <div class="toast-body ${type === 'success' ? 'bg-success' : 'bg-danger'} text-white" style="padding: 12px 20px; flex: 1;">
+                            ${message}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 获取或创建容器
+            let toastContainer = document.getElementById('toastContainer');
+            if (!toastContainer) {
+                toastContainer = document.createElement('div');
+                toastContainer.id = 'toastContainer';
+                toastContainer.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 1050;';
+                document.body.appendChild(toastContainer);
+            }
+            
+            // 添加消息到容器
+            const toastEl = document.createRange().createContextualFragment(toastHTML).firstElementChild;
+            toastContainer.appendChild(toastEl);
+            
+            // 显示消息
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+            
+            // 消息结束后移除元素
+            toastEl.addEventListener('hidden.bs.toast', function () {
+                toastEl.remove();
+            });
+        }
+    </script>
+</body>
+</html>

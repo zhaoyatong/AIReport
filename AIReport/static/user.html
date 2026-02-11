@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIReport - 用户管理</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="assets/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="assets/css/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --primary-light: #edf2ff;
+            --secondary-color: #764ba2;
+            --accent-color: #4cc9f0;
+            --success-color: #4ade80;
+            --warning-color: #f59e0b;
+            --danger-color: #f44336;
+            --sidebar-bg: #2c3e50;
+            --sidebar-hover: #34495e;
+            --header-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --text-light: #f8f9fa;
+            --text-dark: #1e293b;
+            --gray-100: #f8f9fa;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --box-shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --sidebar-width: 210px;
+            --header-height: 60px;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background-color: #f1f5f9;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .content-wrapper {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--box-shadow-lg);
+            padding: 25px;
+            min-height: calc(100vh - 40px);
+        }
+
+        .search-container {
+            background-color: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-label {
+            font-weight: 400;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+        }
+
+        .form-control::placeholder {
+            color: #adb5bd;
+        }
+
+        .form-select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+        }
+
+        .btn {
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-weight: 400;
+            transition: var(--transition);
+            font-size: 0.85rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            padding: 6px 12px;
+        }
+
+        .btn-primary:hover {
+            background-color: #3654d3;
+            border-color: #3654d3;
+        }
+
+        .btn-secondary {
+            background-color: #e9ecef;
+            border: 1px solid #ced4da;
+            color: #495057;
+            padding: 6px 12px;
+        }
+
+        .btn-secondary:hover {
+            background-color: #dee2e6;
+            border-color: #adb5bd;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            border: 1px solid #dc3545;
+            padding: 6px 12px;
+        }
+
+        .btn-danger:hover {
+            background-color: #bb2d3b;
+            border-color: #bb2d3b;
+        }
+
+        .btn-outline-primary {
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+            padding: 6px 12px;
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-outline-danger {
+            color: #dc3545;
+            border-color: #dc3545;
+            padding: 6px 12px;
+        }
+
+        .btn-outline-danger:hover {
+            background-color: #dc3545;
+            border-color: #dc3545;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 0.8rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+        }
+
+        .table {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .table thead th {
+            background-color: #f1f5f9;
+            font-weight: 600;
+            padding: 12px 15px;
+            border-bottom: 2px solid #e2e8f0;
+            color: #334155;
+            font-size: 0.875rem;
+        }
+
+        .table tbody td {
+            padding: 8px 15px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            font-size: 0.875rem;
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .pagination {
+            margin-top: 25px;
+        }
+
+        .page-link {
+            padding: 8px 14px;
+            border-radius: 8px;
+            margin: 0 3px;
+            border: 1px solid #e2e8f0;
+            color: #64748b;
+        }
+
+        .page-link:hover {
+            background-color: #f1f5f9;
+            color: var(--primary-color);
+        }
+
+        .page-item.active .page-link {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .badge.bg-admin {
+            background-color: #8b5cf6;
+        }
+
+        .badge.bg-user {
+            background-color: #3b82f6;
+        }
+
+        .badge.bg-active {
+            background-color: var(--success-color);
+        }
+
+        .badge.bg-inactive {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .badge.bg-deleted {
+            background-color: var(--danger-color);
+        }
+
+        .badge.bg-normal {
+            background-color: var(--success-color);
+        }
+
+        .badge.bg-deleted {
+            background-color: var(--danger-color);
+        }
+
+        .badge.bg-normal {
+            background-color: var(--success-color);
+        }
+
+        /* Modal styles */
+        .modal-content {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .modal-header {
+            background-color: #f8f9fa;
+            color: var(--text-dark);
+            border: none;
+            padding: 6px 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-weight: 400;
+            font-size: 0.95rem;
+            color: #6c757d;
+        }
+
+        .modal-body {
+            padding: 12px;
+        }
+
+        .modal-footer {
+            padding: 6px 12px;
+            border: none;
+            background-color: #f8f9fa;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Toast styles */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1051;
+        }
+
+        .toast {
+            border-radius: 10px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+            
+            .content-wrapper {
+                padding: 15px;
+            }
+            
+            .search-container {
+                padding: 15px;
+            }
+            
+            .table thead th {
+                padding: 10px 12px;
+            }
+            
+            .table tbody td {
+                padding: 8px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="content-wrapper">
+        <!-- 搜索区域 -->
+        <div class="search-container">
+            <div class="row">
+                <div class="col-md-6 col-lg-4">
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="searchInput" placeholder="输入用户名或昵称">
+                        <button class="btn btn-primary" type="button" id="searchBtn">
+                            <i class="bi bi-search"></i> 搜索
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-8 d-flex align-items-end">
+                    <div class="ms-auto">
+                        <button class="btn btn-success" id="addUserBtn">
+                            <i class="bi bi-plus-circle"></i> 添加用户
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 数据表格 -->
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>用户名</th>
+                        <th>昵称</th>
+                        <th>状态</th>
+                        <th>注册时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="userTableBody">
+                    <!-- 数据将通过JavaScript动态填充 -->
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">加载中...</span>
+                            </div>
+                            <div class="mt-2">数据加载中...</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 分页 -->
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center" id="pagination">
+                <!-- 分页将通过JavaScript动态填充 -->
+            </ul>
+        </nav>
+    </div>
+
+    <!-- 添加用户模态框 -->
+    <div class="modal fade" id="userModal" tabindex="-1" aria-labelledby="userModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="userModalLabel">添加用户</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="userForm">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">用户名</label>
+                            <input type="text" class="form-control" id="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="nickname" class="form-label">昵称</label>
+                            <input type="text" class="form-control" id="nickname" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="saveUserBtn">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 删除确认模态框 -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteModalLabel">确认删除</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>确定要删除用户 <strong id="deleteUserName"></strong> 吗？</p>
+                    <input type="hidden" id="deleteUserId">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">删除</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 恢复确认模态框 -->
+    <div class="modal fade" id="restoreModal" tabindex="-1" aria-labelledby="restoreModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="restoreModalLabel">确认恢复</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>确定要恢复用户 <strong id="restoreUserName"></strong> 吗？</p>
+                    <input type="hidden" id="restoreUserId">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="confirmRestoreBtn">恢复</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 重置密码确认模态框 -->
+    <div class="modal fade" id="resetPasswordModal" tabindex="-1" aria-labelledby="resetPasswordModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="resetPasswordModalLabel">确认重置密码</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>确定要重置用户 <strong id="resetPasswordUserName"></strong> 的密码吗？</p>
+                    <input type="hidden" id="resetPasswordUserId">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-warning" id="confirmResetPasswordBtn">重置密码</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast容器 -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- 先引入配置 -->
+    <script src="assets/js/config.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="assets/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 用户数据
+        let users = [];
+        let filteredUsers = [];
+
+        // 分页相关变量
+        let currentPage = 1;
+        const itemsPerPage = 5;
+
+        // DOM元素
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const addUserBtn = document.getElementById('addUserBtn');
+        const userTableBody = document.getElementById('userTableBody');
+        const pagination = document.getElementById('pagination');
+        
+        // 初始化模态框
+        let userModal, deleteModal, restoreModal, resetPasswordModal;
+        
+        // 确保在DOM加载完成后初始化模态框
+        function initializeModals() {
+            if (!userModal) {
+                userModal = new bootstrap.Modal(document.getElementById('userModal'));
+            }
+            if (!deleteModal) {
+                deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            }
+            if (!restoreModal) {
+                restoreModal = new bootstrap.Modal(document.getElementById('restoreModal'));
+            }
+            if (!resetPasswordModal) {
+                resetPasswordModal = new bootstrap.Modal(document.getElementById('resetPasswordModal'));
+            }
+        }
+        
+        // 在DOM加载完成后初始化模态框
+        document.addEventListener('DOMContentLoaded', initializeModals);
+        
+        const userForm = document.getElementById('userForm');
+        const saveUserBtn = document.getElementById('saveUserBtn');
+        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+        const confirmRestoreBtn = document.getElementById('confirmRestoreBtn');
+        const confirmResetPasswordBtn = document.getElementById('confirmResetPasswordBtn');
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUsers();
+        });
+
+        // 搜索功能
+        searchBtn.addEventListener('click', function() {
+            performSearch();
+        });
+
+        searchInput.addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+
+        // 添加用户按钮
+        addUserBtn.addEventListener('click', function() {
+            // 重置表单
+            userForm.reset();
+            document.getElementById('userModalLabel').textContent = '添加用户';
+            userModal.show();
+        });
+
+        // 保存用户按钮
+        saveUserBtn.addEventListener('click', function() {
+            saveUser();
+        });
+
+        // 确认删除按钮
+        confirmDeleteBtn.addEventListener('click', function() {
+            deleteUser();
+        });
+
+        // 确认恢复按钮
+        confirmRestoreBtn.addEventListener('click', function() {
+            restoreUserConfirm();
+        });
+
+        // 确认重置密码按钮
+        confirmResetPasswordBtn.addEventListener('click', function() {
+            resetPassword();
+        });
+
+        // 从后端加载用户数据
+        function loadUsers() {
+            const token = localStorage.getItem('token');
+            fetch(window.AppConfig.baseURL + '/user', {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 401) {
+                    showToast('登录已过期，请重新登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                    throw new Error('Unauthorized');
+                } else {
+                    showToast('获取用户数据失败，HTTP状态码: ' + response.status, 'error');
+                    renderUserTable(); // 显示错误状态
+                    throw new Error('Network response was not ok.');
+                }
+            })
+            .then(result => {
+                if (result.success) {
+                    users = result.data.users || result.data;
+                    filteredUsers = [...users];
+                    renderUserTable();
+                    renderPagination();
+                } else {
+                    showToast('获取用户数据失败: ' + (result.message || '未知错误'), 'error');
+                    renderUserTable(); // 显示错误状态
+                }
+            })
+            .catch(error => {
+                if (error.message !== 'Unauthorized') {
+                    console.error('获取用户数据异常:', error);
+                    showToast('网络错误，请检查网络连接', 'error');
+                    renderUserTable(); // 显示错误状态
+                }
+            });
+        }
+
+        // 执行搜索
+        function performSearch() {
+            const keyword = searchInput.value.trim().toLowerCase();
+            if (keyword) {
+                filteredUsers = users.filter(user => 
+                    user.username.toLowerCase().includes(keyword) || 
+                    user.nickname.toLowerCase().includes(keyword)
+                );
+            } else {
+                filteredUsers = [...users];
+            }
+            currentPage = 1;
+            renderUserTable();
+            renderPagination();
+        }
+
+        // 渲染用户表格
+        function renderUserTable() {
+            // 计算当前页的用户数据
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const pageUsers = filteredUsers.slice(startIndex, endIndex);
+
+            // 清空表格
+            userTableBody.innerHTML = '';
+
+            // 填充表格数据
+            if (pageUsers.length > 0) {
+                pageUsers.forEach((user, index) => {
+                    // 计算序号：当前页码减1乘以每页数量再加上当前项索引加1
+                    const serialNumber = startIndex + index + 1;
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${serialNumber}</td>
+                        <td><strong>${user.username}</strong></td>
+                        <td>${user.nickname}</td>
+                        <td><span class="badge ${user.deleted ? 'bg-deleted' : 'bg-normal'}">${user.deleted ? '已删除' : '正常'}</span></td>
+                        <td>${user.create_time || user.createdAt || '-'}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-warning reset-password-btn me-1" 
+                                    data-id="${user.id}" data-name="${user.nickname}">
+                                <i class="bi bi-key"></i> 重置密码
+                            </button>
+                            <button class="btn btn-sm ${user.deleted ? 'btn-outline-primary' : 'btn-outline-danger'} action-btn" 
+                                    data-id="${user.id}" data-name="${user.nickname}" data-deleted="${user.deleted}">
+                                <i class="bi ${user.deleted ? 'bi-arrow-clockwise' : 'bi-trash'}"></i> 
+                                ${user.deleted ? '恢复' : '删除'}
+                            </button>
+                        </td>
+                    `;
+                    userTableBody.appendChild(row);
+                });
+
+                // 绑定操作按钮事件
+                document.querySelectorAll('.action-btn').forEach(btn => {
+                    // 先移除可能已存在的事件监听器，避免重复绑定
+                    btn.replaceWith(btn.cloneNode(true));
+                });
+                
+                // 重新获取按钮并绑定事件
+                document.querySelectorAll('.action-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const userId = parseInt(this.dataset.id);
+                        const userName = this.dataset.name;
+                        
+                        if (this.dataset.deleted === '1') {
+                            // 显示恢复确认模态框
+                            showRestoreModal(userId, userName);
+                        } else {
+                            // 删除用户
+                            showDeleteModal(userId, userName);
+                        }
+                    });
+                });
+                
+                // 绑定重置密码按钮事件
+                document.querySelectorAll('.reset-password-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const userId = parseInt(this.dataset.id);
+                        const userName = this.dataset.name;
+                        showResetPasswordModal(userId, userName);
+                    });
+                });
+            } else {
+                // 如果没有数据，显示提示信息
+                const row = document.createElement('tr');
+                const isEmptySearch = searchInput.value.trim() !== '';
+                row.innerHTML = `<td colspan="6" class="text-center py-5 text-muted">${isEmptySearch ? '未找到匹配的用户' : '暂无用户数据'}</td>`;
+                userTableBody.appendChild(row);
+            }
+        }
+
+        // 渲染分页
+        function renderPagination() {
+            const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
+            
+            // 清空分页
+            pagination.innerHTML = '';
+            
+            // 如果只有一页，不显示分页
+            if (totalPages <= 1) {
+                return;
+            }
+            
+            // 上一页按钮
+            const prevLi = document.createElement('li');
+            prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+            prevLi.innerHTML = `<a class="page-link" href="#" ${currentPage === 1 ? 'tabindex="-1" aria-disabled="true"' : ''}>上一页</a>`;
+            if (currentPage > 1) {
+                prevLi.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    currentPage--;
+                    renderUserTable();
+                    renderPagination();
+                });
+            }
+            pagination.appendChild(prevLi);
+            
+            // 页码按钮
+            for (let i = 1; i <= totalPages; i++) {
+                const li = document.createElement('li');
+                li.className = `page-item ${i === currentPage ? 'active' : ''}`;
+                li.innerHTML = `<a class="page-link" href="#">${i}</a>`;
+                if (i !== currentPage) {
+                    li.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        currentPage = i;
+                        renderUserTable();
+                        renderPagination();
+                    });
+                }
+                pagination.appendChild(li);
+            }
+            
+            // 下一页按钮
+            const nextLi = document.createElement('li');
+            nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
+            nextLi.innerHTML = `<a class="page-link" href="#">下一页</a>`;
+            if (currentPage < totalPages) {
+                nextLi.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    currentPage++;
+                    renderUserTable();
+                    renderPagination();
+                });
+            }
+            pagination.appendChild(nextLi);
+        }
+
+        // 保存用户
+        function saveUser() {
+            // 获取表单数据
+            const username = document.getElementById('username').value.trim();
+            const nickname = document.getElementById('nickname').value.trim();
+            
+            // 简单验证
+            if (!username || !nickname) {
+                showToast('请填写用户名和昵称', 'error');
+                return;
+            }
+            // 否则添加新用户，只传递用户名和昵称
+            addUser({ username, nickname });
+        }
+
+        // 添加新用户
+        function addUser(userData) {
+            const token = localStorage.getItem('token');
+            fetch(window.AppConfig.baseURL + '/user', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(userData)
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 401) {
+                    showToast('登录已过期，请重新登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                    throw new Error('Unauthorized');
+                } else {
+                    showToast('添加用户失败，HTTP状态码: ' + response.status, 'error');
+                    throw new Error('Network response was not ok.');
+                }
+            })
+            .then(result => {
+                if (result.success) {
+                    showToast('用户添加成功', 'success');
+                    userModal.hide();
+                    loadUsers(); // 重新加载用户列表
+                } else {
+                    showToast('添加用户失败: ' + (result.message || '未知错误'), 'error');
+                }
+            })
+            .catch(error => {
+                if (error.message !== 'Unauthorized') {
+                    console.error('添加用户异常:', error);
+                    showToast('网络错误，请检查网络连接', 'error');
+                }
+            });
+        }
+
+        // 显示删除确认模态框
+        function showDeleteModal(userId, userName) {
+            document.getElementById('deleteUserId').value = userId;
+            document.getElementById('deleteUserName').textContent = userName;
+            // 确保模态框已初始化
+            initializeModals();
+            // 显示模态框
+            if (deleteModal) {
+                deleteModal.show();
+            } else {
+                console.error('删除模态框初始化失败');
+            }
+        }
+
+        // 显示恢复确认模态框
+        function showRestoreModal(userId, userName) {
+            document.getElementById('restoreUserId').value = userId;
+            document.getElementById('restoreUserName').textContent = userName;
+            // 确保模态框已初始化
+            initializeModals();
+            // 显示模态框
+            if (restoreModal) {
+                restoreModal.show();
+            } else {
+                console.error('恢复模态框初始化失败');
+            }
+        }
+
+        // 显示重置密码确认模态框
+        function showResetPasswordModal(userId, userName) {
+            document.getElementById('resetPasswordUserId').value = userId;
+            document.getElementById('resetPasswordUserName').textContent = userName;
+            // 确保模态框已初始化
+            initializeModals();
+            // 显示模态框
+            if (resetPasswordModal) {
+                resetPasswordModal.show();
+            } else {
+                console.error('重置密码模态框初始化失败');
+            }
+        }
+
+        // 删除用户
+        function deleteUser() {
+            const userId = parseInt(document.getElementById('deleteUserId').value);
+            
+            const token = localStorage.getItem('token');
+            fetch(window.AppConfig.baseURL + `/user`, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ 
+                    id: userId,
+                    deleted: true
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 401) {
+                    showToast('登录已过期，请重新登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                    throw new Error('Unauthorized');
+                } else {
+                    showToast('删除用户失败，HTTP状态码: ' + response.status, 'error');
+                    throw new Error('Network response was not ok.');
+                }
+            })
+            .then(result => {
+                if (result.success) {
+                    showToast('用户删除成功', 'success');
+                    // 确保模态框已初始化后再隐藏
+                    initializeModals();
+                    if (deleteModal) {
+                        deleteModal.hide();
+                    } else {
+                        // 如果模态框未正确初始化，尝试使用Bootstrap API隐藏
+                        const modalElement = document.getElementById('deleteModal');
+                        if (modalElement) {
+                            const modal = bootstrap.Modal.getInstance(modalElement);
+                            if (modal) {
+                                modal.hide();
+                            }
+                        }
+                    }
+                    loadUsers(); // 重新加载用户列表
+                } else {
+                    showToast('删除用户失败: ' + (result.message || '未知错误'), 'error');
+                }
+            })
+            .catch(error => {
+                if (error.message !== 'Unauthorized') {
+                    console.error('删除用户异常:', error);
+                    showToast('网络错误，请检查网络连接', 'error');
+                }
+            });
+        }
+
+        // 恢复用户确认
+        function restoreUserConfirm() {
+            const userId = parseInt(document.getElementById('restoreUserId').value);
+            // 确保模态框已初始化后再隐藏
+            initializeModals();
+            if (restoreModal) {
+                restoreModal.hide();
+            } else {
+                // 如果模态框未正确初始化，尝试使用Bootstrap API隐藏
+                const modalElement = document.getElementById('restoreModal');
+                if (modalElement) {
+                    const modal = bootstrap.Modal.getInstance(modalElement);
+                    if (modal) {
+                        modal.hide();
+                    }
+                }
+            }
+            restoreUser(userId);
+        }
+
+        // 恢复用户
+        function restoreUser(userId) {
+            // 确保userId有效
+            if (!userId) {
+                showToast('无效的用户ID', 'error');
+                return;
+            }
+            
+            const token = localStorage.getItem('token');
+            fetch(window.AppConfig.baseURL + `/user`, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ 
+                    id: userId,
+                    deleted: false
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 401) {
+                    showToast('登录已过期，请重新登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                    throw new Error('Unauthorized');
+                } else {
+                    showToast('恢复用户失败，HTTP状态码: ' + response.status, 'error');
+                    throw new Error('Network response was not ok.');
+                }
+            })
+            .then(result => {
+                if (result.success) {
+                    showToast('用户恢复成功', 'success');
+                    loadUsers(); // 重新加载用户列表
+                } else {
+                    showToast('恢复用户失败: ' + (result.message || '未知错误'), 'error');
+                }
+            })
+            .catch(error => {
+                if (error.message !== 'Unauthorized') {
+                    console.error('恢复用户异常:', error);
+                    showToast('网络错误，请检查网络连接', 'error');
+                }
+            });
+        }
+
+        // 重置用户密码
+        function resetPassword() {
+            const userId = parseInt(document.getElementById('resetPasswordUserId').value);
+            
+            const token = localStorage.getItem('token');
+            fetch(window.AppConfig.baseURL + `/user/reset`, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ 
+                    id: userId
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 401) {
+                    showToast('登录已过期，请重新登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                    throw new Error('Unauthorized');
+                } else {
+                    showToast('重置密码失败，HTTP状态码: ' + response.status, 'error');
+                    throw new Error('Network response was not ok.');
+                }
+            })
+            .then(result => {
+                if (result.success) {
+                    showToast('密码重置成功', 'success');
+                    // 确保模态框已初始化后再隐藏
+                    initializeModals();
+                    if (resetPasswordModal) {
+                        resetPasswordModal.hide();
+                    } else {
+                        // 如果模态框未正确初始化，尝试使用Bootstrap API隐藏
+                        const modalElement = document.getElementById('resetPasswordModal');
+                        if (modalElement) {
+                            const modal = bootstrap.Modal.getInstance(modalElement);
+                            if (modal) {
+                                modal.hide();
+                            }
+                        }
+                    }
+                    loadUsers(); // 重新加载用户列表
+                } else {
+                    showToast('重置密码失败: ' + (result.message || '未知错误'), 'error');
+                }
+            })
+            .catch(error => {
+                if (error.message !== 'Unauthorized') {
+                    console.error('重置密码异常:', error);
+                    showToast('网络错误，请检查网络连接', 'error');
+                }
+            });
+        }
+
+        // 显示提示消息
+        function showToast(message, type) {
+            // 创建提示消息元素
+            const toastHTML = `
+                <div class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
+                    <div class="d-flex">
+                        <div class="toast-body ${type === 'success' ? 'bg-success' : 'bg-danger'} text-white" style="padding: 12px 20px; flex: 1;">
+                            ${message}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 获取或创建容器
+            let toastContainer = document.getElementById('toastContainer');
+            if (!toastContainer) {
+                toastContainer = document.createElement('div');
+                toastContainer.id = 'toastContainer';
+                toastContainer.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 1050;';
+                document.body.appendChild(toastContainer);
+            }
+            
+            // 添加消息到容器
+            const toastEl = document.createRange().createContextualFragment(toastHTML).firstElementChild;
+            toastContainer.appendChild(toastEl);
+            
+            // 显示消息
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+            
+            // 消息结束后移除元素
+            toastEl.addEventListener('hidden.bs.toast', function () {
+                toastEl.remove();
+            });
+        }
+    </script>
+</body>
+</html>
+
